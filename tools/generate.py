@@ -31,7 +31,7 @@ GHOST_C = '[CONFIGURATION.theme.1]'
 ACC_C = '[CONFIGURATION.theme.2]'
 DIAL_C = '[CONFIGURATION.theme.3]'
 
-DOT, RULE = (255, 255, 255, 22), (255, 255, 255, 46)
+DOT, RULE = (255, 255, 255, 34), (255, 255, 255, 46)
 
 # geometry (450 x 450)
 TIME_BOX = (8, 171, 434, 140)      # main time, biggest that fits between the two rules
@@ -249,7 +249,7 @@ def background_clean():
         if RULE_TOP + 1 < yy < RULE_BOT - 1:  # keep the main-time band clean
             continue
         for xx in range(4, 450, 6):
-            d.ellipse([P(xx) - 3, P(yy) - 3, P(xx) + 3, P(yy) + 3], fill=DOT)
+            d.ellipse([P(xx) - 4, P(yy) - 4, P(xx) + 4, P(yy) + 4], fill=DOT)
     for yy in (RULE_TOP, RULE_BOT):
         half = math.sqrt(225 ** 2 - (yy - 225) ** 2) - 14
         d.line([P(225 - half), P(yy), P(225 + half), P(yy)], fill=RULE, width=P(2))
