@@ -16,11 +16,8 @@
     <string name="bottom_weather">Weather</string>
     <string name="bottom_vitals">Heart rate + steps</string>
     <string name="bottom_none">Hidden</string>
-    <string name="slot_1">Top</string>
-    <string name="slot_2">Left of city</string>
-    <string name="slot_3">Lower left</string>
-    <string name="slot_4">Lower middle</string>
-    <string name="slot_5">Bottom</string>
+    <string name="slot_1">Left of city (e.g. sunset)</string>
+    <string name="slot_2">Under time (e.g. alarm)</string>
     <string name="theme_stealth">Stealth</string>
     <string name="theme_ash">Ash</string>
     <string name="theme_deepred">Deep red</string>

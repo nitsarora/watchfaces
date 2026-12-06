@@ -34,12 +34,14 @@ DOT, TRACK, TICK, LABEL = (255, 255, 255, 14), (255, 255, 255, 22), (255, 255, 2
 
 # geometry
 R_ARC = 206
+# Built-in readouts (always shown, no setup needed): battery (top), steps (under time), notifications (bottom)
+BATT_BOX = (165, 46, 120, 28)
+STEPS_BOX = (50, 300, 118, 32)
+NOTIF_BOX = (165, 384, 120, 28)
+# Tap-to-choose complication slots (assign in Customise > Complications)
 SLOTS = [  # x, y, w, h, style, default provider, type
-    (165, 46, 120, 28, 'center', 'WATCH_BATTERY', 'SHORT_TEXT'),
     (44, 144, 112, 28, 'left', 'SUNRISE_SUNSET', 'SHORT_TEXT'),
-    (50, 300, 118, 32, 'left', 'STEP_COUNT', 'SHORT_TEXT'),
     (172, 300, 112, 32, 'left', 'NEXT_EVENT', 'SHORT_TEXT'),
-    (165, 384, 120, 28, 'center', 'UNREAD_NOTIFICATION_COUNT', 'SHORT_TEXT'),
 ]
 
 strings = {'app_name': 'Field Sport', 'cfg_theme': 'Theme', 'cfg_aod': 'Always-on colour',
@@ -47,8 +49,7 @@ strings = {'app_name': 'Field Sport', 'cfg_theme': 'Theme', 'cfg_aod': 'Always-o
            'cfg_zone': 'Second time zone', 'cfg_seconds': 'Seconds gauge', 'cfg_top': 'Date style',
            'cfg_bottom': 'Info line', 'top_split': 'SAT 05', 'top_full': 'SAT 05 DEC', 'top_month': '05 DEC',
            'bottom_weather': 'Weather', 'bottom_vitals': 'Heart rate + steps', 'bottom_none': 'Hidden',
-           'slot_1': 'Top', 'slot_2': 'Left of city', 'slot_3': 'Lower left', 'slot_4': 'Lower middle',
-           'slot_5': 'Bottom'}
+           'slot_1': 'Left of city (e.g. sunset)', 'slot_2': 'Under time (e.g. alarm)'}
 for tid, lab, *_ in THEMES:
     strings['theme_' + tid] = lab
 for code, lab, _ in ZONES:
@@ -196,6 +197,21 @@ for i, (sx, sy, sw, sh, style, prov, ptype) in enumerate(SLOTS):
     x.append('</ComplicationSlot>')
 x.append('</Group>')
 
+# built-in readouts
+bx, by, bw, bh = BATT_BOX
+sx_, sy_, sw_, sh_ = STEPS_BOX
+nx, ny, nw, nh = NOTIF_BOX
+x.append('<Group name="builtins" x="0" y="0" width="450" height="450">' + HIDE)
+x.append(text(bx, by, bw // 2 + 8, bh, '%d', ['[BATTERY_PERCENT]'], 'label_font', 22, TIME_C, 'END'))
+x.append(f'<PartImage x="{bx + bw // 2 + 10}" y="{by + (bh - 18) // 2}" width="18" height="18" tintColor="{ACC_C}">'
+         '<Image resource="icon_percent"/></PartImage>')
+x.append(f'<PartImage x="{sx_}" y="{sy_ + (sh_ - 24) // 2}" width="24" height="24" tintColor="{ACC_C}">'
+         '<Image resource="icon_steps"/></PartImage>')
+x.append(text(sx_ + 30, sy_, sw_ - 30, sh_, '%d', ['[STEP_COUNT]'], 'label_font', 24, TIME_C, 'START'))
+x.append(text(nx - 20, ny, nw // 2 + 14, nh, '%d', ['[UNREAD_NOTIFICATION_COUNT]'], 'label_font', 22, TIME_C, 'END'))
+x.append(text(nx + nw // 2, ny, nw // 2 + 20, nh, 'new', [], 'label_font', 22, ACC_C, 'START'))
+x.append('</Group>')
+
 # info line
 x.append('<Group name="info" x="0" y="0" width="450" height="450">' + HIDE + '<ListConfiguration id="infoLine">')
 x.append('<ListOption id="0">' + text(80, 350, 290, 30, '%s  %d°', ['[WEATHER.CONDITION_NAME]', 'round([WEATHER.TEMPERATURE])'],
@@ -281,6 +297,27 @@ def background_clean():
     return im.resize((450, 450), Image.LANCZOS)
 
 
+def make_icons():
+    big = 96
+    st = Image.new('RGBA', (big, big), (0, 0, 0, 0)); d = ImageDraw.Draw(st)
+    for ox, oy in ((14, 8), (50, 30)):  # two footprints
+        d.ellipse([ox, oy, ox + 30, oy + 42], fill='white')
+        d.ellipse([ox + 4, oy + 46, ox + 26, oy + 62], fill='white')
+    pc = Image.new('RGBA', (big, big), (0, 0, 0, 0)); d = ImageDraw.Draw(pc)
+    fnt = ImageFont.truetype(F_LAB, 92); l, tp, r, b = d.textbbox((0, 0), '%', font=fnt)
+    d.text(((big - (r - l)) / 2 - l, (big - (b - tp)) / 2 - tp), '%', font=fnt, fill='white')
+    return st, pc
+
+
+ICON_STEPS, ICON_PCT = make_icons()
+ICON_STEPS.resize((48, 48), Image.LANCZOS).save(os.path.join(RES, 'drawable/icon_steps.png'))
+ICON_PCT.resize((48, 48), Image.LANCZOS).save(os.path.join(RES, 'drawable/icon_percent.png'))
+
+
+def tint(img, col):
+    c = Image.new('RGBA', img.size, col); c.putalpha(img.getchannel('A')); return c
+
+
 bg = background_clean()
 bg.save(os.path.join(RES, 'drawable/bg_sport.png'))
 
@@ -312,7 +349,9 @@ def preview(tc='#B5B8BA', ac='#3E4144', dial='#0E0F10'):
     t((90, 78, 132, 56), 'SAT', F_THIN, 52, ac, 'end')
     t((230, 78, 130, 56), '05', F_TIME, 52, tc, 'start')
     d.rectangle([214, 135, 214 + int(150 * 0.32), 139], fill=ac)
-    t((165, 46, 120, 28), '67%', F_LAB, 22, tc)
+    bx, by, bw, bh = BATT_BOX
+    t((bx, by, bw // 2 + 8, bh), '67', F_LAB, 22, tc, 'end')
+    im.alpha_composite(tint(ICON_PCT, ac).resize((18, 18), Image.LANCZOS), (bx + bw // 2 + 10, by + (bh - 18) // 2)); d = ImageDraw.Draw(im)
     t((44, 144, 112, 28), '☀ 15:53', F_LAB, 22, tc, 'start')
     t((158, 145, 150, 26), 'NEW YORK', F_LAB, 20, ac)
     t((310, 144, 96, 28), '02:56', F_LAB, 22, tc, 'start')
@@ -324,11 +363,16 @@ def preview(tc='#B5B8BA', ac='#3E4144', dial='#0E0F10'):
     t((296, 326, 34, 22), 'AM', F_LAB, 17, ac, 'start')
     d.rectangle([292 + int(42 * 104 / 59), 306, 294 + int(42 * 104 / 59), 324], fill=tc)
     t((292, 326, 108, 22), '42', F_LAB, 18, tc)
-    for (sx, sy, sw, sh), val in ((SLOTS[2][:4], '6,214'), (SLOTS[3][:4], '09:30')):
-        d.rounded_rectangle([sx + 2, sy + (sh - 20) // 2, sx + 20, sy + (sh + 16) // 2], radius=4, outline=ac, width=2)
-        t((sx + 30, sy, sw - 30, sh), val, F_LAB, 24, tc, 'start')
+    sx, sy, sw, sh = STEPS_BOX
+    im.alpha_composite(tint(ICON_STEPS, ac).resize((24, 24), Image.LANCZOS), (sx, sy + (sh - 24) // 2)); d = ImageDraw.Draw(im)
+    t((sx + 30, sy, sw - 30, sh), '6214', F_LAB, 24, tc, 'start')
+    sx, sy, sw, sh = SLOTS[1][:4]
+    d.rounded_rectangle([sx + 2, sy + (sh - 20) // 2, sx + 20, sy + (sh + 16) // 2], radius=4, outline=ac, width=2)
+    t((sx + 30, sy, sw - 30, sh), '09:30', F_LAB, 24, tc, 'start')
     t((80, 350, 290, 30), 'Cloudy  9°', F_LAB, 23, tc)
-    t((165, 384, 120, 28), '2 new', F_LAB, 22, tc)
+    nx, ny, nw, nh = NOTIF_BOX
+    t((nx - 20, ny, nw // 2 + 14, nh), '2', F_LAB, 22, tc, 'end')
+    t((nx + nw // 2, ny, nw // 2 + 20, nh), 'new', F_LAB, 22, ac, 'start')
     mask = Image.new('L', im.size, 0)
     ImageDraw.Draw(mask).ellipse([0, 0, 449, 449], fill=255)
     out = Image.new('RGBA', im.size, (0, 0, 0, 0))

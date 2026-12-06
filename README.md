@@ -16,7 +16,8 @@ Long-press the face, then tap **Customise**:
 | Always-on colour | Deep grey (default), Darker grey, Deep red |
 | Seconds gauge | On / Off |
 | Info line | Weather / Heart rate + steps / Hidden |
-| 5 data slots | Top, left of city, two under the time, bottom: pick any complication per slot |
+| Built-in data (always on) | Watch battery % (top), step count (under the time), unread notifications (bottom) |
+| 2 data slots | Left of city and under the time. Assign them in Customise > Complications, e.g. Sunrise/Sunset and Alarm |
 
 Bezel gauges: left arc = steps towards your goal, right arc = watch battery. The thin bar under the date fills through the day.
 Always-on display: only a small, dim time and the second time zone are shown. It moves to a new spot every minute (25 positions) to protect the screen from burn-in. Turn on Always On Display in the watch's Display settings.
