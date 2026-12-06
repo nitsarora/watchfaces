@@ -1,0 +1,43 @@
+<?xml version="1.0" encoding="utf-8"?>
+<resources>
+    <string name="app_name">Field Sport</string>
+    <string name="cfg_theme">Theme</string>
+    <string name="cfg_aod">Always-on colour</string>
+    <string name="aod_grey">Deep grey</string>
+    <string name="aod_darker">Darker grey</string>
+    <string name="aod_red">Deep red</string>
+    <string name="cfg_zone">Second time zone</string>
+    <string name="cfg_seconds">Seconds gauge</string>
+    <string name="cfg_top">Date style</string>
+    <string name="cfg_bottom">Info line</string>
+    <string name="top_split">SAT 05</string>
+    <string name="top_full">SAT 05 DEC</string>
+    <string name="top_month">05 DEC</string>
+    <string name="bottom_weather">Weather</string>
+    <string name="bottom_vitals">Heart rate + steps</string>
+    <string name="bottom_none">Hidden</string>
+    <string name="slot_1">Top</string>
+    <string name="slot_2">Left of city</string>
+    <string name="slot_3">Lower left</string>
+    <string name="slot_4">Lower middle</string>
+    <string name="slot_5">Bottom</string>
+    <string name="theme_stealth">Stealth</string>
+    <string name="theme_ash">Ash</string>
+    <string name="theme_deepred">Deep red</string>
+    <string name="theme_redline">Red line</string>
+    <string name="theme_gunmetal">Gunmetal + Maroon</string>
+    <string name="theme_smoke">Smoke + Wine</string>
+    <string name="zone_nyc">New York</string>
+    <string name="zone_lax">Los Angeles</string>
+    <string name="zone_chi">Chicago</string>
+    <string name="zone_lon">London</string>
+    <string name="zone_par">Paris</string>
+    <string name="zone_ist">Istanbul</string>
+    <string name="zone_dxb">Dubai</string>
+    <string name="zone_del">Delhi</string>
+    <string name="zone_sin">Singapore</string>
+    <string name="zone_hkg">Hong Kong</string>
+    <string name="zone_tyo">Tokyo</string>
+    <string name="zone_syd">Sydney</string>
+    <string name="zone_utc">UTC</string>
+</resources>
