@@ -10,16 +10,15 @@ Long-press the face, then tap **Customise**:
 
 | Setting | Options |
 |---|---|
-| Theme | Stealth (default), Ash, Deep red, Red line, Gunmetal + Maroon, Smoke + Wine. Each sets the digits, bars/labels and dial colour together |
+| Theme | Stealth (default), Ash, Deep red, Red line, Gunmetal + Maroon, Smoke + Wine, Neon LCD |
 | Second time zone | 13 cities (DST automatic); city name + time shown under the date |
 | Date style | SAT 05 / SAT 05 DEC / 05 DEC |
 | Always-on colour | Deep grey (default), Darker grey, Deep red |
-| Seconds gauge | On / Off |
-| Info line | Weather / Heart rate + steps / Hidden |
+| Seconds dot | On / Off: a small red dot travels round the edge once a minute |
+| Info line | Weather / Heart rate / Hidden |
 | Built-in data (always on) | Watch battery % (top), step count (under the time), unread notifications (bottom) |
-| 2 data slots | Left of city and under the time. Assign them in Customise > Complications, e.g. Sunrise/Sunset and Alarm |
+| 3 data slots | Left of city, under the time (middle), under the time (right). Assign them on the watch: Customise > Complications |
 
-Bezel gauges: left arc = steps towards your goal, right arc = watch battery. The thin bar under the date fills through the day.
 Always-on display: only a small, dim time and the second time zone are shown. It moves to a new spot every minute (25 positions) to protect the screen from burn-in. Turn on Always On Display in the watch's Display settings.
 
 ## Easiest way to install (no coding)
