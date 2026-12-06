@@ -35,7 +35,7 @@ DOT, TRACK, TICK, LABEL = (255, 255, 255, 14), (255, 255, 255, 22), (255, 255, 2
 # geometry
 R_ARC = 206
 # Built-in readouts (always shown, no setup needed): battery (top), steps (under time), notifications (bottom)
-BATT_BOX = (165, 46, 120, 28)
+BATT_BOX = (290, 48, 72, 26)  # top-right, clear of Samsung's status icons at 12 o'clock
 STEPS_BOX = (50, 300, 118, 32)
 NOTIF_BOX = (165, 384, 120, 28)
 # Tap-to-choose complication slots (assign in Customise > Complications)
@@ -117,7 +117,7 @@ x.append('<PartImage x="0" y="0" width="450" height="450"><Image resource="bg_sp
 
 # bezel gauges: left = step goal, right = watch battery
 x.append('<PartDraw x="0" y="0" width="450" height="450">' + HIDE)
-x.append(arc_fill(0, 'clamp([STEP_COUNT] / max(1, [STEP_GOAL]), 0, 1)', False))
+x.append(arc_fill(0, 'clamp([STEP_COUNT] / max(6000, [STEP_GOAL]), 0, 1)', False))
 x.append(arc_fill(0, 'clamp([BATTERY_PERCENT] / 100, 0, 1)', True))
 x.append('</PartDraw>')
 
@@ -177,10 +177,9 @@ x.append('<BooleanConfiguration id="showSeconds"><BooleanOption id="TRUE">'
          + '</Group></BooleanOption><BooleanOption id="FALSE"></BooleanOption></BooleanConfiguration>')
 
 # complication slots
-x.append('<Group name="slots" x="0" y="0" width="450" height="450">' + HIDE)
 for i, (sx, sy, sw, sh, style, prov, ptype) in enumerate(SLOTS):
     x.append(f'<ComplicationSlot x="{sx}" y="{sy}" width="{sw}" height="{sh}" slotId="{i}" displayName="slot_{i + 1}" '
-             'supportedTypes="SHORT_TEXT RANGED_VALUE SMALL_IMAGE" isCustomizable="TRUE">')
+             'supportedTypes="SHORT_TEXT RANGED_VALUE SMALL_IMAGE EMPTY" isCustomizable="TRUE">')
     x.append(f'<DefaultProviderPolicy defaultSystemProvider="{prov}" defaultSystemProviderType="{ptype}"/>')
     x.append(f'<BoundingBox x="0" y="0" width="{sw}" height="{sh}"/>')
     ts = 24 if sh >= 32 else 22
@@ -190,12 +189,13 @@ for i, (sx, sy, sw, sh, style, prov, ptype) in enumerate(SLOTS):
                 + text(30, 0, sw - 30, sh, '%s', ['[COMPLICATION.TEXT]'], 'label_font', ts, TIME_C, 'START'))
     else:
         body = text(0, 0, sw, sh, '%s', ['[COMPLICATION.TEXT]'], 'label_font', ts, TIME_C, 'CENTER')
+    def wrap(inner):  # hide slot content on the always-on display
+        return f'<Group name="c{i}" x="0" y="0" width="{sw}" height="{sh}">{HIDE}{inner}</Group>'
     for t in ('SHORT_TEXT', 'RANGED_VALUE'):
-        x.append(f'<Complication type="{t}">{body}</Complication>')
-    x.append(f'<Complication type="SMALL_IMAGE"><PartImage x="{(sw - sh) // 2}" y="0" width="{sh}" height="{sh}">'
-             '<Image resource="[COMPLICATION.SMALL_IMAGE]"/></PartImage></Complication>')
+        x.append(f'<Complication type="{t}">{wrap(body)}</Complication>')
+    x.append('<Complication type="SMALL_IMAGE">' + wrap(f'<PartImage x="{(sw - sh) // 2}" y="0" width="{sh}" height="{sh}">'
+             '<Image resource="[COMPLICATION.SMALL_IMAGE]"/></PartImage>') + '</Complication>')
     x.append('</ComplicationSlot>')
-x.append('</Group>')
 
 # built-in readouts
 bx, by, bw, bh = BATT_BOX
@@ -216,7 +216,7 @@ x.append('</Group>')
 x.append('<Group name="info" x="0" y="0" width="450" height="450">' + HIDE + '<ListConfiguration id="infoLine">')
 x.append('<ListOption id="0">' + text(80, 350, 290, 30, '%s  %d°', ['[WEATHER.CONDITION_NAME]', 'round([WEATHER.TEMPERATURE])'],
                                       'label_font', 23, TIME_C) + '</ListOption>')
-x.append('<ListOption id="1">' + text(80, 350, 290, 30, '♥ %d   STEPS %d', ['round([HEART_RATE])', '[STEP_COUNT]'],
+x.append('<ListOption id="1">' + text(80, 350, 290, 30, '♥ %d bpm', ['round([HEART_RATE])'],
                                       'label_font', 23, TIME_C) + '</ListOption>')
 x.append('<ListOption id="2"></ListOption>')
 x.append('</ListConfiguration></Group>')
@@ -279,7 +279,7 @@ def background_clean():
     curved_text(im, 'BATTERY', R_ARC - 16, 90, fc, LABEL)
     curved_text(im, 'STEPS', R_ARC - 16, 270, fc, LABEL)
     f = ImageFont.truetype(F_LAB, P(12))
-    for ang, s in ((32, 'F'), (148, 'E'), (212, '0'), (328, '★')):
+    for ang, s in ((212, '0'), (328, '★')):
         cx, cy = polar(R_ARC - 16, ang)
         tw = d.textlength(s, font=f)
         d.text((cx - tw / 2, cy - P(9)), s, font=f, fill=LABEL)
