@@ -37,7 +37,7 @@ DOT, RULE = (255, 255, 255, 22), (255, 255, 255, 46)
 TIME_BOX = (8, 171, 434, 140)      # main time, biggest that fits between the two rules
 TIME_SIZE = 138
 RULE_TOP, RULE_BOT = 171, 298
-BATT_BOX = (296, 44, 84, 30)       # top-right, clear of Samsung's status icons at 12 o'clock
+BATT_BOX = (159, 34, 132, 30)      # top centre: number right-aligned to the middle, % just after
 STEPS_BOX = (34, 304, 130, 38)
 NOTIF_BOX = (150, 380, 150, 32)
 INFO_BOX = (55, 345, 340, 34)
@@ -111,8 +111,8 @@ x.append(f'<PartImage x="0" y="0" width="450" height="450"><Image resource="bg_s
 # battery (top right)
 bx, by, bw, bh = BATT_BOX
 x.append('<Group name="battery" x="0" y="0" width="450" height="450">' + HIDE
-         + text(bx, by, 50, bh, '%d', ['[BATTERY_PERCENT]'], 'label_font', 26, TIME_C, 'END')
-         + f'<PartImage x="{bx + 53}" y="{by + (bh - 20) // 2}" width="20" height="20" tintColor="{ACC_C}"><Image resource="icon_percent"/></PartImage>'
+         + text(bx, by, bw // 2 + 2, bh, '%d', ['[BATTERY_PERCENT]'], 'label_font', 26, TIME_C, 'END')
+         + f'<PartImage x="{bx + bw // 2 + 5}" y="{by + (bh - 20) // 2}" width="20" height="20" tintColor="{ACC_C}"><Image resource="icon_percent"/></PartImage>'
          + '</Group>')
 
 # date
@@ -156,13 +156,12 @@ x.append(f'<Group name="aodClock" x="{AOD_X}" y="{AOD_Y}" width="{AOD_W}" height
                    + '</ListOption>' for i, (code, _, tz) in enumerate(ZONES))
          + '</ListConfiguration></Group>')
 
-# seconds: small red dot travelling round the edge
+# seconds: small red dot on a real second hand, so it ticks every second
 x.append('<BooleanConfiguration id="showSeconds"><BooleanOption id="TRUE">'
-         f'<Group name="secDot" x="0" y="0" width="450" height="450" pivotX="0.5" pivotY="0.5">{HIDE}'
-         f'<Transform target="angle" value="{escape("[SECOND] * 6")}"/>'
-         '<PartDraw x="217" y="3" width="16" height="16"><Ellipse x="1" y="1" width="14" height="14">'
-         '<Fill color="#FFE3262C"/></Ellipse></PartDraw>'
-         '</Group></BooleanOption><BooleanOption id="FALSE"></BooleanOption></BooleanConfiguration>')
+         '<Group name="secDot" x="0" y="0" width="450" height="450">' + HIDE
+         + '<AnalogClock x="0" y="0" width="450" height="450">'
+         '<SecondHand resource="sec_dot" x="217" y="0" width="16" height="225" pivotX="0.5" pivotY="1.0"/>'
+         '</AnalogClock></Group></BooleanOption><BooleanOption id="FALSE"></BooleanOption></BooleanConfiguration>')
 
 # complication slots
 for i, (sx, sy, sw, sh, prov, ptype) in enumerate(SLOTS):
@@ -271,6 +270,9 @@ def make_icons():
 
 
 ICON_STEPS, ICON_PCT = make_icons()
+_sd = Image.new('RGBA', (16 * 4, 225 * 4), (0, 0, 0, 0))
+ImageDraw.Draw(_sd).ellipse([4, 12, 60, 68], fill='#E3262C')  # dot centred 10px below the top edge
+_sd.resize((16, 225), Image.LANCZOS).save(os.path.join(RES, 'drawable/sec_dot.png'))
 ICON_STEPS.resize((48, 48), Image.LANCZOS).save(os.path.join(RES, 'drawable/icon_steps.png'))
 ICON_PCT.resize((48, 48), Image.LANCZOS).save(os.path.join(RES, 'drawable/icon_percent.png'))
 
@@ -303,7 +305,7 @@ def preview(tc='#B5B8BA', ac='#3E4144', dial='#0E0F10', sec=42):
         d = ImageDraw.Draw(im)
 
     bx, by, bw, bh = BATT_BOX
-    t((bx, by, 50, bh), '67', F_LAB, 26, tc, 'end'); icon(ICON_PCT, 20, (bx + 53, by + (bh - 20) // 2))
+    t((bx, by, bw // 2 + 2, bh), '67', F_LAB, 26, tc, 'end'); icon(ICON_PCT, 20, (bx + bw // 2 + 5, by + (bh - 20) // 2))
     t((30, 66, 190, 64), 'SAT', F_THIN, 60, ac, 'end')
     t((230, 66, 190, 64), '05', F_TIME, 60, tc, 'start')
     sx, sy, sw, sh = SLOTS[0][:4]
@@ -331,7 +333,7 @@ def preview(tc='#B5B8BA', ac='#3E4144', dial='#0E0F10', sec=42):
     t((nx, ny, nw // 2 - 4, nh), '2', F_LAB, 26, tc, 'end')
     t((nx + nw // 2 + 4, ny, nw // 2, nh), 'new', F_LAB, 26, ac, 'start')
     # red seconds dot
-    a = math.radians(sec * 6); cx, cy = 225 + 214 * math.sin(a), 225 - 214 * math.cos(a)
+    a = math.radians(sec * 6); cx, cy = 225 + 215 * math.sin(a), 225 - 215 * math.cos(a)
     d.ellipse([cx - 7, cy - 7, cx + 7, cy + 7], fill='#E3262C')
     mask = Image.new('L', im.size, 0)
     ImageDraw.Draw(mask).ellipse([0, 0, 449, 449], fill=255)
