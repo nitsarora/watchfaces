@@ -10,11 +10,11 @@ Long-press the face, then tap **Customise**:
 
 | Setting | Options |
 |---|---|
-| Theme | Stealth (default), Ash, Deep red, Red line, Gunmetal + Maroon, Smoke + Wine, Neon LCD |
+| Theme | Stealth (default), Ash, Deep red, Red line, Gunmetal + Maroon, Smoke + Wine, Neon LCD, Pale LCD |
 | Second time zone | 13 cities (DST automatic); city name + time shown under the date |
 | Date style | SAT 05 / SAT 05 DEC / 05 DEC |
 | Always-on colour | Deep grey (default), Darker grey, Deep red |
-| Seconds dot | On / Off: a small red dot travels round the edge once a minute |
+| Seconds dot | On / Off: a small red dot ticks round the minute/second marks on the edge |
 | Info line | Weather / Heart rate / Hidden |
 | Built-in data (always on) | Watch battery % (top), step count (under the time), unread notifications (bottom) |
 | 3 data slots | Left of city, under the time (middle), under the time (right). Assign them on the watch: Customise > Complications |

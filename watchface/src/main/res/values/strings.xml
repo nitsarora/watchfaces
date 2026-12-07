@@ -26,6 +26,7 @@
     <string name="theme_gunmetal">Gunmetal + Maroon</string>
     <string name="theme_smoke">Smoke + Wine</string>
     <string name="theme_neon">Neon LCD</string>
+    <string name="theme_pale">Pale LCD</string>
     <string name="zone_nyc">New York</string>
     <string name="zone_lax">Los Angeles</string>
     <string name="zone_chi">Chicago</string>

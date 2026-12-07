@@ -17,7 +17,8 @@ THEMES = [  # id, label, digits, bars/labels, dial
     ('redline', 'Red line', 'A8ABAD', '8E1A20', '0B0B0C'),
     ('gunmetal', 'Gunmetal + Maroon', '84878A', '6B1217', '0D0D0E'),
     ('smoke', 'Smoke + Wine', '5E6164', '4A0D10', '09090A'),
-    ('neon', 'Neon LCD', 'E9FFE0', '4DFF74', '090B09'),
+    ('neon', 'Neon LCD', 'CFE2C6', '4DFF74', '0A0B0A'),
+    ('pale', 'Pale LCD', 'CFE2C6', '8E978B', '0A0B0A'),
 ]
 ZONES = [('NYC', 'NEW YORK', 'America/New_York'), ('LAX', 'LOS ANGELES', 'America/Los_Angeles'),
          ('CHI', 'CHICAGO', 'America/Chicago'), ('LON', 'LONDON', 'Europe/London'),
@@ -31,21 +32,30 @@ GHOST_C = '[CONFIGURATION.theme.1]'
 ACC_C = '[CONFIGURATION.theme.2]'
 DIAL_C = '[CONFIGURATION.theme.3]'
 
-DOT, RULE = (255, 255, 255, 34), (255, 255, 255, 46)
+RULE = (255, 255, 255, 46)
+DOT_A, TICK_A, TICK5_A = 80, 120, 220   # alpha of the white art that is tinted with the time colour
 
 # geometry (450 x 450)
 TIME_BOX = (8, 171, 434, 140)      # main time, biggest that fits between the two rules
 TIME_SIZE = 138
-RULE_TOP, RULE_BOT = 171, 298
-BATT_BOX = (159, 34, 132, 30)      # top centre: number right-aligned to the middle, % just after
-STEPS_BOX = (34, 304, 130, 38)
-NOTIF_BOX = (150, 380, 150, 32)
-INFO_BOX = (55, 345, 340, 34)
+RULE_TOP, RULE_BOT, RULE_INFO = 171, 298, 345
+BATT_BOX = (150, 24, 150, 34)      # top centre
+BATT_SIZE = 30
+STEPS_BOX = (30, 301, 134, 42)
+NOTIF_BOX = (130, 384, 190, 36)
+NOTIF_SIZE = 30
+INFO_BOX = (50, 346, 350, 38)
+INFO_SIZE = 33
+DATA_SIZE, ICON = 31, 28           # steps + data slots under the time
+ZONE_SIZE, CITY_SIZE = 34, 24
+DATE_SIZE = {0: 70, 1: 60, 2: 70}  # per date style
+DATE_Y = 56
+DATE_GAP = 16
 # Tap-to-choose complication slots (assign on the watch: Customise > Complications)
 SLOTS = [  # x, y, w, h, default provider, type
-    (24, 131, 132, 36, 'SUNRISE_SUNSET', 'SHORT_TEXT'),
-    (166, 304, 124, 38, 'NEXT_EVENT', 'SHORT_TEXT'),
-    (294, 304, 128, 38, 'HEART_RATE', 'SHORT_TEXT'),
+    (20, 127, 140, 42, 'SUNRISE_SUNSET', 'SHORT_TEXT'),
+    (170, 301, 128, 42, 'NEXT_EVENT', 'SHORT_TEXT'),
+    (312, 301, 112, 42, 'HEART_RATE', 'SHORT_TEXT'),
 ]
 
 strings = {'app_name': 'Field Sport', 'cfg_theme': 'Theme', 'cfg_aod': 'Always-on colour',
@@ -106,34 +116,57 @@ x.append('</UserConfigurations><Scene backgroundColor="#FF000000">')
 
 x.append(f'<PartDraw x="0" y="0" width="450" height="450"><Rectangle x="0" y="0" width="450" height="450">'
          f'<Fill color="{DIAL_C}"/></Rectangle>{HIDE}</PartDraw>')
+# rules (neutral), then dots + edge ticks tinted with the theme's time colour
 x.append(f'<PartImage x="0" y="0" width="450" height="450"><Image resource="bg_sport"/>{HIDE}</PartImage>')
+x.append(f'<PartImage x="0" y="0" width="450" height="450" tintColor="{TIME_C}"><Image resource="bg_dots"/>{HIDE}</PartImage>')
+x.append(f'<PartImage x="0" y="0" width="450" height="450" tintColor="{TIME_C}"><Image resource="bg_ticks"/>{HIDE}</PartImage>')
 
-# battery (top right)
+# battery (top centre)
 bx, by, bw, bh = BATT_BOX
 x.append('<Group name="battery" x="0" y="0" width="450" height="450">' + HIDE
-         + text(bx, by, bw // 2 + 2, bh, '%d', ['[BATTERY_PERCENT]'], 'label_font', 26, TIME_C, 'END')
-         + f'<PartImage x="{bx + bw // 2 + 5}" y="{by + (bh - 20) // 2}" width="20" height="20" tintColor="{ACC_C}"><Image resource="icon_percent"/></PartImage>'
+         + text(bx, by, bw // 2 + 4, bh, '%d', ['[BATTERY_PERCENT]'], 'label_font', BATT_SIZE, TIME_C, 'END')
+         + f'<PartImage x="{bx + bw // 2 + 7}" y="{by + (bh - 22) // 2 + 1}" width="22" height="22" tintColor="{ACC_C}"><Image resource="icon_percent"/></PartImage>'
          + '</Group>')
 
-# date
+
+# date: two fonts, split point chosen so the pair sits centred for typical day/month widths
+def _w(font, size, samples):
+    f = ImageFont.truetype(font, size)
+    return sum(f.getlength(t) for t in samples) / len(samples)
+
+
+_DAYS = ['Mon', 'Tue', 'Wed', 'Thu', 'Fri', 'Sat', 'Sun']
+_MONS = ['Jan', 'Feb', 'Mar', 'Apr', 'May', 'Jun', 'Jul', 'Aug', 'Sep', 'Oct', 'Nov', 'Dec']
+
+
+def date_pair(opt, left_t, left_p, left_f, left_c, right_t, right_p, right_f, right_c, wl, wr):
+    size = DATE_SIZE[opt]
+    total = wl + DATE_GAP + wr
+    split = round(225 - total / 2 + wl + DATE_GAP / 2)
+    h = size + 8
+    return (text(0, DATE_Y, split - DATE_GAP // 2, h, left_t, left_p, left_f, size, left_c, 'END')
+            + text(split + DATE_GAP // 2, DATE_Y, 450 - split - DATE_GAP // 2, h, right_t, right_p, right_f, size, right_c, 'START'))
+
+
+F_THIN_P = os.path.join(RES, 'font/thin_font.otf')
+F_TIME_P = os.path.join(RES, 'font/time_font.otf')
+DATE_SPLITS = {
+    0: (_w(F_THIN_P, DATE_SIZE[0], _DAYS), _w(F_TIME_P, DATE_SIZE[0], ['07'])),
+    1: (_w(F_THIN_P, DATE_SIZE[1], _DAYS), _w(F_TIME_P, DATE_SIZE[1], ['07 ' + m for m in _MONS])),
+    2: (_w(F_TIME_P, DATE_SIZE[2], ['07']), _w(F_THIN_P, DATE_SIZE[2], _MONS)),
+}
 x.append('<Group name="date" x="0" y="0" width="450" height="450">' + HIDE + '<ListConfiguration id="dateStyle">')
-x.append('<ListOption id="0">'
-         + text(30, 66, 190, 64, '%s', ['[DAY_OF_WEEK_S]'], 'thin_font', 60, ACC_C, 'END')
-         + text(230, 66, 190, 64, '%s', ['[DAY_Z]'], 'time_font', 60, TIME_C, 'START') + '</ListOption>')
-x.append('<ListOption id="1">'
-         + text(14, 72, 206, 56, '%s', ['[DAY_OF_WEEK_S]'], 'thin_font', 50, ACC_C, 'END')
-         + text(230, 72, 206, 56, '%s %s', ['[DAY_Z]', '[MONTH_S]'], 'time_font', 50, TIME_C, 'START') + '</ListOption>')
-x.append('<ListOption id="2">'
-         + text(30, 66, 190, 64, '%s', ['[DAY_Z]'], 'time_font', 60, TIME_C, 'END')
-         + text(230, 66, 190, 64, '%s', ['[MONTH_S]'], 'thin_font', 60, ACC_C, 'START') + '</ListOption>')
+x.append('<ListOption id="0">' + date_pair(0, '%s', ['[DAY_OF_WEEK_S]'], 'thin_font', ACC_C, '%s', ['[DAY_Z]'], 'time_font', TIME_C, *DATE_SPLITS[0]) + '</ListOption>')
+x.append('<ListOption id="1">' + date_pair(1, '%s', ['[DAY_OF_WEEK_S]'], 'thin_font', ACC_C, '%s %s', ['[DAY_Z]', '[MONTH_S]'], 'time_font', TIME_C, *DATE_SPLITS[1]) + '</ListOption>')
+x.append('<ListOption id="2">' + date_pair(2, '%s', ['[DAY_Z]'], 'time_font', TIME_C, '%s', ['[MONTH_S]'], 'thin_font', ACC_C, *DATE_SPLITS[2]) + '</ListOption>')
 x.append('</ListConfiguration></Group>')
 
 # second zone: city name + time
 x.append('<Group name="zone" x="0" y="0" width="450" height="450">' + HIDE + '<ListConfiguration id="zone">')
 for i, (code, city, tz) in enumerate(ZONES):
     x.append(f'<ListOption id="{i}">'
-             + text(152, 133, 148, 32, city, [], 'label_font', 22, ACC_C, 'CENTER')
-             + clock(304, 131, 124, 36, 'hh:mm', 'label_font', 29, TIME_C, 'START', tz) + '</ListOption>')
+             + text(150, 131, 154, 34, city, [], 'label_font', CITY_SIZE, ACC_C, 'CENTER')
+             + clock(306, 127, 128, 42, 'hh:mm', 'label_font', ZONE_SIZE, TIME_C, 'START', tz) + '</ListOption>')
 x.append('</ListConfiguration></Group>')
 
 # main time (with faint unlit segments)
@@ -160,7 +193,7 @@ x.append(f'<Group name="aodClock" x="{AOD_X}" y="{AOD_Y}" width="{AOD_W}" height
 x.append('<BooleanConfiguration id="showSeconds"><BooleanOption id="TRUE">'
          '<Group name="secDot" x="0" y="0" width="450" height="450">' + HIDE
          + '<AnalogClock x="0" y="0" width="450" height="450">'
-         '<SecondHand resource="sec_dot" x="217" y="0" width="16" height="225" pivotX="0.5" pivotY="1.0"/>'
+         '<SecondHand resource="sec_dot" x="219" y="0" width="12" height="225" pivotX="0.5" pivotY="1.0"/>'
          '</AnalogClock></Group></BooleanOption><BooleanOption id="FALSE"></BooleanOption></BooleanConfiguration>')
 
 # complication slots
@@ -169,9 +202,9 @@ for i, (sx, sy, sw, sh, prov, ptype) in enumerate(SLOTS):
              'supportedTypes="SHORT_TEXT RANGED_VALUE SMALL_IMAGE EMPTY" isCustomizable="TRUE">')
     x.append(f'<DefaultProviderPolicy defaultSystemProvider="{prov}" defaultSystemProviderType="{ptype}"/>')
     x.append(f'<BoundingBox x="0" y="0" width="{sw}" height="{sh}"/>')
-    body = (f'<PartImage x="0" y="{(sh - 26) // 2}" width="26" height="26" tintColor="{ACC_C}">'
+    body = (f'<PartImage x="0" y="{(sh - ICON) // 2}" width="{ICON}" height="{ICON}" tintColor="{ACC_C}">'
             '<Image resource="[COMPLICATION.MONOCHROMATIC_IMAGE]"/></PartImage>'
-            + text(32, 0, sw - 32, sh, '%s', ['[COMPLICATION.TEXT]'], 'label_font', 28, TIME_C, 'START'))
+            + text(ICON + 6, 0, sw - ICON - 6, sh, '%s', ['[COMPLICATION.TEXT]'], 'label_font', DATA_SIZE, TIME_C, 'START'))
 
     def wrap(inner):  # hide slot content on the always-on display
         return f'<Group name="c{i}" x="0" y="0" width="{sw}" height="{sh}">{HIDE}{inner}</Group>'
@@ -185,19 +218,19 @@ for i, (sx, sy, sw, sh, prov, ptype) in enumerate(SLOTS):
 sx_, sy_, sw_, sh_ = STEPS_BOX
 nx, ny, nw, nh = NOTIF_BOX
 x.append('<Group name="builtins" x="0" y="0" width="450" height="450">' + HIDE)
-x.append(f'<PartImage x="{sx_}" y="{sy_ + (sh_ - 26) // 2}" width="26" height="26" tintColor="{ACC_C}">'
+x.append(f'<PartImage x="{sx_}" y="{sy_ + (sh_ - ICON) // 2}" width="{ICON}" height="{ICON}" tintColor="{ACC_C}">'
          '<Image resource="icon_steps"/></PartImage>')
-x.append(text(sx_ + 32, sy_, sw_ - 32, sh_, '%d', ['[STEP_COUNT]'], 'label_font', 28, TIME_C, 'START'))
-x.append(text(nx, ny, nw // 2 - 4, nh, '%d', ['[UNREAD_NOTIFICATION_COUNT]'], 'label_font', 26, TIME_C, 'END'))
-x.append(text(nx + nw // 2 + 4, ny, nw // 2, nh, 'new', [], 'label_font', 26, ACC_C, 'START'))
+x.append(text(sx_ + ICON + 6, sy_, sw_ - ICON - 6, sh_, '%d', ['[STEP_COUNT]'], 'label_font', DATA_SIZE, TIME_C, 'START'))
+x.append(text(nx, ny, nw // 2 - 4, nh, '%d', ['[UNREAD_NOTIFICATION_COUNT]'], 'label_font', NOTIF_SIZE, TIME_C, 'END'))
+x.append(text(nx + nw // 2 + 4, ny, nw // 2, nh, 'new', [], 'label_font', NOTIF_SIZE, ACC_C, 'START'))
 x.append('</Group>')
 
 # info line
 ix, iy, iw, ih = INFO_BOX
 x.append('<Group name="info" x="0" y="0" width="450" height="450">' + HIDE + '<ListConfiguration id="infoLine">')
 x.append('<ListOption id="0">' + text(ix, iy, iw, ih, '%s  %d°', ['[WEATHER.CONDITION_NAME]', 'round([WEATHER.TEMPERATURE])'],
-                                      'label_font', 27, TIME_C) + '</ListOption>')
-x.append('<ListOption id="1">' + text(ix, iy, iw, ih, '♥ %d bpm', ['round([HEART_RATE])'], 'label_font', 27, TIME_C) + '</ListOption>')
+                                      'label_font', INFO_SIZE, TIME_C) + '</ListOption>')
+x.append('<ListOption id="1">' + text(ix, iy, iw, ih, '♥ %d bpm', ['round([HEART_RATE])'], 'label_font', INFO_SIZE, TIME_C) + '</ListOption>')
 x.append('<ListOption id="2"></ListOption>')
 x.append('</ListConfiguration></Group>')
 x.append('</Scene></WatchFace>')
@@ -242,18 +275,41 @@ def curved_text(img, s, radius, center_ang, font, fill, inward_bottom=False):
         ang += sign * (w + P(2)) * circ_deg
 
 
+TICK_R_OUT, TICK_R_IN, TICK5_R_IN = 223, 214, 206
+
+
 def background_clean():
+    """Neutral rules only (the dots and ticks are separate, tinted layers)."""
+    im = Image.new('RGBA', (P(450), P(450)), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    for yy in (RULE_TOP, RULE_BOT):
+        half = math.sqrt(225 ** 2 - (yy - 225) ** 2) - 14
+        d.line([P(225 - half), P(yy), P(225 + half), P(yy)], fill=RULE, width=P(2))
+    d.line([P(70), P(RULE_INFO), P(380), P(RULE_INFO)], fill=(255, 255, 255, 26), width=P(2))
+    return im.resize((450, 450), Image.LANCZOS)
+
+
+def dots_layer():
     im = Image.new('RGBA', (P(450), P(450)), (0, 0, 0, 0))
     d = ImageDraw.Draw(im)
     for yy in range(4, 450, 6):
         if RULE_TOP + 1 < yy < RULE_BOT - 1:  # keep the main-time band clean
             continue
         for xx in range(4, 450, 6):
-            d.ellipse([P(xx) - 4, P(yy) - 4, P(xx) + 4, P(yy) + 4], fill=DOT)
-    for yy in (RULE_TOP, RULE_BOT):
-        half = math.sqrt(225 ** 2 - (yy - 225) ** 2) - 14
-        d.line([P(225 - half), P(yy), P(225 + half), P(yy)], fill=RULE, width=P(2))
-    d.line([P(70), P(343), P(380), P(343)], fill=(255, 255, 255, 26), width=P(2))
+            if (xx - 225) ** 2 + (yy - 225) ** 2 > (TICK5_R_IN - 4) ** 2:  # stop inside the tick ring
+                continue
+            d.ellipse([P(xx) - 5, P(yy) - 5, P(xx) + 5, P(yy) + 5], fill=(255, 255, 255, DOT_A))
+    return im.resize((450, 450), Image.LANCZOS)
+
+
+def ticks_layer():
+    im = Image.new('RGBA', (P(450), P(450)), (0, 0, 0, 0))
+    d = ImageDraw.Draw(im)
+    for k in range(60):
+        major = k % 5 == 0
+        r_in = TICK5_R_IN if major else TICK_R_IN
+        d.line([polar(r_in, k * 6), polar(TICK_R_OUT, k * 6)],
+               fill=(255, 255, 255, TICK5_A if major else TICK_A), width=P(3 if major else 2))
     return im.resize((450, 450), Image.LANCZOS)
 
 
@@ -270,9 +326,9 @@ def make_icons():
 
 
 ICON_STEPS, ICON_PCT = make_icons()
-_sd = Image.new('RGBA', (16 * 4, 225 * 4), (0, 0, 0, 0))
-ImageDraw.Draw(_sd).ellipse([4, 12, 60, 68], fill='#E3262C')  # dot centred 10px below the top edge
-_sd.resize((16, 225), Image.LANCZOS).save(os.path.join(RES, 'drawable/sec_dot.png'))
+_sd = Image.new('RGBA', (12 * 4, 225 * 4), (0, 0, 0, 0))
+ImageDraw.Draw(_sd).ellipse([8, 20, 40, 52], fill='#E3262C')  # 8px dot centred 9px below the top edge
+_sd.resize((12, 225), Image.LANCZOS).save(os.path.join(RES, 'drawable/sec_dot.png'))
 ICON_STEPS.resize((48, 48), Image.LANCZOS).save(os.path.join(RES, 'drawable/icon_steps.png'))
 ICON_PCT.resize((48, 48), Image.LANCZOS).save(os.path.join(RES, 'drawable/icon_percent.png'))
 
@@ -283,21 +339,27 @@ def tint(img, col):
 
 bg = background_clean()
 bg.save(os.path.join(RES, 'drawable/bg_sport.png'))
+DOTS, TICKS = dots_layer(), ticks_layer()
+DOTS.save(os.path.join(RES, 'drawable/bg_dots.png'))
+TICKS.save(os.path.join(RES, 'drawable/bg_ticks.png'))
 
 
 def preview(tc='#B5B8BA', ac='#3E4144', dial='#0E0F10', sec=42):
     im = Image.new('RGBA', bg.size, dial)
     im.alpha_composite(bg)
+    im.alpha_composite(tint(DOTS, tc))
+    im.alpha_composite(tint(TICKS, tc))
     d = ImageDraw.Draw(im)
 
-    def t(box, s, font, size, col, align='center'):
+    def t(box, s_, font, size, col, align='center'):
+        # emulate WFF: line box (ascent .86 + descent .14 of size... approximated by font metrics) centred in box
         fnt = ImageFont.truetype(font, size)
         x0, y0, w, h = box
-        l, tp, r, b = d.textbbox((0, 0), s, font=fnt)
-        tw = r - l
-        yy = y0 + (h - (b - tp)) / 2 - tp
-        xx = {'center': x0 + (w - tw) / 2 - l, 'start': x0 - l, 'end': x0 + w - tw - l}[align]
-        d.text((xx, yy), s, font=fnt, fill=col)
+        asc, desc = fnt.getmetrics()
+        tw = d.textlength(s_, font=fnt)
+        yy = y0 + (h - (asc + desc)) / 2
+        xx = {'center': x0 + (w - tw) / 2, 'start': x0, 'end': x0 + w - tw}[align]
+        d.text((xx, yy), s_, font=fnt, fill=col)
 
     def icon(img, size, pos):
         nonlocal d
@@ -305,14 +367,15 @@ def preview(tc='#B5B8BA', ac='#3E4144', dial='#0E0F10', sec=42):
         d = ImageDraw.Draw(im)
 
     bx, by, bw, bh = BATT_BOX
-    t((bx, by, bw // 2 + 2, bh), '67', F_LAB, 26, tc, 'end'); icon(ICON_PCT, 20, (bx + bw // 2 + 5, by + (bh - 20) // 2))
-    t((30, 66, 190, 64), 'SAT', F_THIN, 60, ac, 'end')
-    t((230, 66, 190, 64), '05', F_TIME, 60, tc, 'start')
+    t((bx, by, bw // 2 + 4, bh), '67', F_LAB, BATT_SIZE, tc, 'end'); icon(ICON_PCT, 22, (bx + bw // 2 + 7, by + (bh - 22) // 2 + 1))
+    wl, wr = DATE_SPLITS[0]
+    size = DATE_SIZE[0]; split = round(225 - (wl + DATE_GAP + wr) / 2 + wl + DATE_GAP / 2)
+    t((0, DATE_Y, split - DATE_GAP // 2, size + 8), 'Sat', F_THIN, size, ac, 'end')
+    t((split + DATE_GAP // 2, DATE_Y, 450, size + 8), '05', F_TIME, size, tc, 'start')
     sx, sy, sw, sh = SLOTS[0][:4]
-    t((sx, sy, sw, sh), '☀ 15:53', F_LAB, 28, tc, 'start')
-    t((152, 133, 148, 32), 'NEW YORK', F_LAB, 22, ac)
-    t((304, 131, 124, 36), '02:56', F_LAB, 29, tc, 'start')
-    # main time: emulate line-box centring (ascent .86, descent .14 of size)
+    t((sx, sy, ICON, sh), '☀', F_LAB, 26, ac, 'start'); t((sx + ICON + 6, sy, sw, sh), '15:53', F_LAB, DATA_SIZE, tc, 'start')
+    t((150, 131, 154, 34), 'NEW YORK', F_LAB, CITY_SIZE, ac)
+    t((306, 127, 128, 42), '02:56', F_LAB, ZONE_SIZE, tc, 'start')
     tx, ty, tw_, th_ = TIME_BOX
     fnt = ImageFont.truetype(F_SEG, TIME_SIZE)
     adv = d.textlength('88:88', font=fnt)
@@ -322,19 +385,18 @@ def preview(tc='#B5B8BA', ac='#3E4144', dial='#0E0F10', sec=42):
     im.alpha_composite(lay); d = ImageDraw.Draw(im)
     d.text((gx, gy), '07:56', font=fnt, fill=tc)
     sx, sy, sw, sh = STEPS_BOX
-    icon(ICON_STEPS, 26, (sx, sy + (sh - 26) // 2)); t((sx + 32, sy, sw - 32, sh), '6214', F_LAB, 28, tc, 'start')
+    icon(ICON_STEPS, ICON, (sx, sy + (sh - ICON) // 2)); t((sx + ICON + 6, sy, sw, sh), '6214', F_LAB, DATA_SIZE, tc, 'start')
     sx, sy, sw, sh = SLOTS[1][:4]
-    d.rounded_rectangle([sx + 3, sy + 9, sx + 23, sy + 29], radius=4, outline=ac, width=2)
-    t((sx + 32, sy, sw - 32, sh), '09:30', F_LAB, 28, tc, 'start')
+    d.rounded_rectangle([sx + 3, sy + 8, sx + 27, sy + 34], radius=4, outline=ac, width=3)
+    t((sx + ICON + 6, sy, sw, sh), '09:30', F_LAB, DATA_SIZE, tc, 'start')
     sx, sy, sw, sh = SLOTS[2][:4]
-    t((sx, sy, 28, sh), '♥', F_LAB, 24, ac, 'start'); t((sx + 32, sy, sw - 32, sh), '72', F_LAB, 28, tc, 'start')
-    t(INFO_BOX, 'Cloudy  9°', F_LAB, 27, tc)
+    t((sx, sy, ICON, sh), '♥', F_LAB, 28, ac, 'start'); t((sx + ICON + 6, sy, sw, sh), '72', F_LAB, DATA_SIZE, tc, 'start')
+    t(INFO_BOX, 'Cloudy  9°', F_LAB, INFO_SIZE, tc)
     nx, ny, nw, nh = NOTIF_BOX
-    t((nx, ny, nw // 2 - 4, nh), '2', F_LAB, 26, tc, 'end')
-    t((nx + nw // 2 + 4, ny, nw // 2, nh), 'new', F_LAB, 26, ac, 'start')
-    # red seconds dot
-    a = math.radians(sec * 6); cx, cy = 225 + 215 * math.sin(a), 225 - 215 * math.cos(a)
-    d.ellipse([cx - 7, cy - 7, cx + 7, cy + 7], fill='#E3262C')
+    t((nx, ny, nw // 2 - 4, nh), '2', F_LAB, NOTIF_SIZE, tc, 'end')
+    t((nx + nw // 2 + 4, ny, nw // 2, nh), 'new', F_LAB, NOTIF_SIZE, ac, 'start')
+    a = math.radians(sec * 6); cx, cy = 225 + 216 * math.sin(a), 225 - 216 * math.cos(a)
+    d.ellipse([cx - 4, cy - 4, cx + 4, cy + 4], fill='#E3262C')
     mask = Image.new('L', im.size, 0)
     ImageDraw.Draw(mask).ellipse([0, 0, 449, 449], fill=255)
     out = Image.new('RGBA', im.size, (0, 0, 0, 0))
