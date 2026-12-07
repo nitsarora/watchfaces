@@ -10,7 +10,7 @@ Long-press the face, then tap **Customise**:
 
 | Setting | Options |
 |---|---|
-| Theme | Stealth (default), Ash, Deep red, Red line, Gunmetal + Maroon, Smoke + Wine, Neon LCD, Pale LCD |
+| Theme | Stealth (default), Ash, Deep red, Red line, Gunmetal + Maroon, Smoke + Wine, Neon LCD, Pale LCD, Amber LCD, Ice blue, Military olive, Desert sand, White + signal red, Cyan LCD, Grey + tactical orange, Night vision |
 | Second time zone | 13 cities (DST automatic); city name + time shown under the date |
 | Date style | SAT 05 / SAT 05 DEC / 05 DEC |
 | Always-on colour | Deep grey (default), Darker grey, Deep red |

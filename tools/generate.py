@@ -19,6 +19,14 @@ THEMES = [  # id, label, digits, bars/labels, dial
     ('smoke', 'Smoke + Wine', '5E6164', '4A0D10', '09090A'),
     ('neon', 'Neon LCD', 'CFE2C6', '4DFF74', '0A0B0A'),
     ('pale', 'Pale LCD', 'CFE2C6', '8E978B', '0A0B0A'),
+    ('amber', 'Amber LCD', 'E8A84A', '8A6A3A', '0B0A08'),
+    ('ice', 'Ice blue', 'BFE3F7', '4E7E9C', '090B0D'),
+    ('olive', 'Military olive', 'C9CDB2', '7D8A5A', '0D0E0B'),
+    ('sand', 'Desert sand', 'E3D3B0', '9C7F55', '0E0C09'),
+    ('whitered', 'White + signal red', 'E6E6E6', 'C8282E', '0A0A0A'),
+    ('cyan', 'Cyan LCD', 'A8ECE8', '3A8F8A', '080B0B'),
+    ('orange', 'Grey + tactical orange', 'D6D6D6', 'E0701E', '0A0A0A'),
+    ('nightvision', 'Night vision', '8FCB8A', '3E6B3B', '070907'),
 ]
 ZONES = [('NYC', 'NEW YORK', 'America/New_York'), ('LAX', 'LOS ANGELES', 'America/Los_Angeles'),
          ('CHI', 'CHICAGO', 'America/Chicago'), ('LON', 'LONDON', 'Europe/London'),
@@ -48,8 +56,8 @@ INFO_BOX = (50, 346, 350, 38)
 INFO_SIZE = 33
 DATA_SIZE, ICON = 31, 28           # steps + data slots under the time
 ZONE_SIZE, CITY_SIZE = 34, 24
-DATE_SIZE = {0: 70, 1: 60, 2: 70}  # per date style
-DATE_Y = 56
+DATE_SIZE = {0: 66, 1: 44, 2: 66}  # per date style (kept inside the tick ring)
+DATE_Y = {0: 56, 1: 66, 2: 56}
 DATE_GAP = 16
 # Tap-to-choose complication slots (assign on the watch: Customise > Complications)
 SLOTS = [  # x, y, w, h, default provider, type, style
@@ -144,8 +152,9 @@ def date_pair(opt, left_t, left_p, left_f, left_c, right_t, right_p, right_f, ri
     total = wl + DATE_GAP + wr
     split = round(225 - total / 2 + wl + DATE_GAP / 2)
     h = size + 8
-    return (text(0, DATE_Y, split - DATE_GAP // 2, h, left_t, left_p, left_f, size, left_c, 'END')
-            + text(split + DATE_GAP // 2, DATE_Y, 450 - split - DATE_GAP // 2, h, right_t, right_p, right_f, size, right_c, 'START'))
+    y = DATE_Y[opt]
+    return (text(0, y, split - DATE_GAP // 2, h, left_t, left_p, left_f, size, left_c, 'END')
+            + text(split + DATE_GAP // 2, y, 450 - split - DATE_GAP // 2, h, right_t, right_p, right_f, size, right_c, 'START'))
 
 
 F_THIN_P = os.path.join(RES, 'font/thin_font.otf')
@@ -377,8 +386,8 @@ def preview(tc='#B5B8BA', ac='#3E4144', dial='#0E0F10', sec=42, sec_style='dot')
     t((bx, by, bw // 2 + 4, bh), '67', F_LAB, BATT_SIZE, tc, 'end'); icon(ICON_PCT, 22, (bx + bw // 2 + 7, by + (bh - 22) // 2 + 1))
     wl, wr = DATE_SPLITS[0]
     size = DATE_SIZE[0]; split = round(225 - (wl + DATE_GAP + wr) / 2 + wl + DATE_GAP / 2)
-    t((0, DATE_Y, split - DATE_GAP // 2, size + 8), 'Sat', F_THIN, size, ac, 'end')
-    t((split + DATE_GAP // 2, DATE_Y, 450, size + 8), '05', F_TIME, size, tc, 'start')
+    t((0, DATE_Y[0], split - DATE_GAP // 2, size + 8), 'Sat', F_THIN, size, ac, 'end')
+    t((split + DATE_GAP // 2, DATE_Y[0], 450, size + 8), '05', F_TIME, size, tc, 'start')
     sx, sy, sw, sh = SLOTS[0][:4]
     t((sx, sy, ICON, sh), '☀', F_LAB, 26, ac, 'start'); t((sx + ICON + 6, sy, sw, sh), '15:53', F_LAB, DATA_SIZE, tc, 'start')
     t((150, 131, 154, 34), 'NEW YORK', F_LAB, CITY_SIZE, ac)

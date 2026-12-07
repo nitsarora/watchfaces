@@ -27,6 +27,14 @@
     <string name="theme_smoke">Smoke + Wine</string>
     <string name="theme_neon">Neon LCD</string>
     <string name="theme_pale">Pale LCD</string>
+    <string name="theme_amber">Amber LCD</string>
+    <string name="theme_ice">Ice blue</string>
+    <string name="theme_olive">Military olive</string>
+    <string name="theme_sand">Desert sand</string>
+    <string name="theme_whitered">White + signal red</string>
+    <string name="theme_cyan">Cyan LCD</string>
+    <string name="theme_orange">Grey + tactical orange</string>
+    <string name="theme_nightvision">Night vision</string>
     <string name="zone_nyc">New York</string>
     <string name="zone_lax">Los Angeles</string>
     <string name="zone_chi">Chicago</string>
