@@ -41,7 +41,7 @@ TIME_SIZE = 138
 RULE_TOP, RULE_BOT, RULE_INFO = 171, 298, 345
 BATT_BOX = (150, 24, 150, 34)      # top centre
 BATT_SIZE = 30
-STEPS_BOX = (30, 301, 134, 42)
+STEPS_BOX = (48, 301, 126, 42)
 NOTIF_BOX = (130, 384, 190, 36)
 NOTIF_SIZE = 30
 INFO_BOX = (50, 346, 350, 38)
@@ -52,19 +52,20 @@ DATE_SIZE = {0: 70, 1: 60, 2: 70}  # per date style
 DATE_Y = 56
 DATE_GAP = 16
 # Tap-to-choose complication slots (assign on the watch: Customise > Complications)
-SLOTS = [  # x, y, w, h, default provider, type
-    (20, 127, 140, 42, 'SUNRISE_SUNSET', 'SHORT_TEXT'),
-    (170, 301, 128, 42, 'NEXT_EVENT', 'SHORT_TEXT'),
-    (312, 301, 112, 42, 'HEART_RATE', 'SHORT_TEXT'),
+SLOTS = [  # x, y, w, h, default provider, type, style
+    (44, 127, 118, 42, 'SUNRISE_SUNSET', 'SHORT_TEXT', 'icon'),
+    (178, 301, 124, 42, 'NEXT_EVENT', 'SHORT_TEXT', 'icon'),
+    (308, 301, 104, 42, 'HEART_RATE', 'SHORT_TEXT', 'icon'),
+    (50, 346, 350, 38, 'NEXT_EVENT', 'LONG_TEXT', 'wide'),   # line under the data row (e.g. weather)
 ]
 
 strings = {'app_name': 'Field Sport', 'cfg_theme': 'Theme', 'cfg_aod': 'Always-on colour',
            'aod_grey': 'Deep grey', 'aod_darker': 'Darker grey', 'aod_red': 'Deep red',
-           'cfg_zone': 'Second time zone', 'cfg_seconds': 'Seconds dot', 'cfg_top': 'Date style',
-           'cfg_bottom': 'Info line', 'top_split': 'SAT 05', 'top_full': 'SAT 05 DEC', 'top_month': '05 DEC',
-           'bottom_weather': 'Weather', 'bottom_vitals': 'Heart rate', 'bottom_none': 'Hidden',
+           'cfg_zone': 'Second time zone', 'cfg_seconds': 'Seconds marker', 'cfg_top': 'Date style',
+           'top_split': 'SAT 05', 'top_full': 'SAT 05 DEC', 'top_month': '05 DEC',
+           'sec_dot': 'Red dot', 'sec_tick': 'Red tick', 'sec_off': 'Off',
            'slot_1': 'Left of city (e.g. sunset)', 'slot_2': 'Under time, middle (e.g. alarm)',
-           'slot_3': 'Under time, right'}
+           'slot_3': 'Under time, right', 'slot_4': 'Wide line (e.g. weather)'}
 for tid, lab, *_ in THEMES:
     strings['theme_' + tid] = lab
 for code, lab, _ in ZONES:
@@ -101,13 +102,12 @@ x.append('<ListConfiguration id="zone" displayName="cfg_zone" defaultValue="0">'
 for i, (code, _, _) in enumerate(ZONES):
     x.append(f'<ListOption id="{i}" displayName="zone_{code.lower()}"/>')
 x.append('</ListConfiguration>')
-x.append('<BooleanConfiguration id="showSeconds" displayName="cfg_seconds" defaultValue="TRUE"/>')
+x.append('<ListConfiguration id="secStyle" displayName="cfg_seconds" defaultValue="0">'
+         '<ListOption id="0" displayName="sec_dot"/><ListOption id="1" displayName="sec_tick"/>'
+         '<ListOption id="2" displayName="sec_off"/></ListConfiguration>')
 x.append('<ListConfiguration id="dateStyle" displayName="cfg_top" defaultValue="0">'
          '<ListOption id="0" displayName="top_split"/><ListOption id="1" displayName="top_full"/>'
          '<ListOption id="2" displayName="top_month"/></ListConfiguration>')
-x.append('<ListConfiguration id="infoLine" displayName="cfg_bottom" defaultValue="0">'
-         '<ListOption id="0" displayName="bottom_weather"/><ListOption id="1" displayName="bottom_vitals"/>'
-         '<ListOption id="2" displayName="bottom_none"/></ListConfiguration>')
 x.append('<ColorConfiguration id="aodColor" displayName="cfg_aod" defaultValue="0">'
          '<ColorOption id="0" displayName="aod_grey" colors="#FF3A3C3E"/>'
          '<ColorOption id="1" displayName="aod_darker" colors="#FF2A2B2C"/>'
@@ -189,17 +189,24 @@ x.append(f'<Group name="aodClock" x="{AOD_X}" y="{AOD_Y}" width="{AOD_W}" height
                    + '</ListOption>' for i, (code, _, tz) in enumerate(ZONES))
          + '</ListConfiguration></Group>')
 
-# seconds: small red dot on a real second hand, so it ticks every second
-x.append('<BooleanConfiguration id="showSeconds"><BooleanOption id="TRUE">'
-         '<Group name="secDot" x="0" y="0" width="450" height="450">' + HIDE
-         + '<AnalogClock x="0" y="0" width="450" height="450">'
-         '<SecondHand resource="sec_dot" x="219" y="0" width="12" height="225" pivotX="0.5" pivotY="1.0"/>'
-         '</AnalogClock></Group></BooleanOption><BooleanOption id="FALSE"></BooleanOption></BooleanConfiguration>')
+# seconds: red dot or red tick on a real second hand, so it moves every second
+def sec_hand(res):
+    return ('<Group name="sec" x="0" y="0" width="450" height="450">' + HIDE
+            + '<AnalogClock x="0" y="0" width="450" height="450">'
+            f'<SecondHand resource="{res}" x="219" y="0" width="12" height="225" pivotX="0.5" pivotY="1.0"/>'
+            '</AnalogClock></Group>')
+
+
+x.append('<ListConfiguration id="secStyle">'
+         f'<ListOption id="0">{sec_hand("sec_dot")}</ListOption>'
+         f'<ListOption id="1">{sec_hand("sec_tick")}</ListOption>'
+         '<ListOption id="2"></ListOption></ListConfiguration>')
 
 # complication slots
-for i, (sx, sy, sw, sh, prov, ptype) in enumerate(SLOTS):
+for i, (sx, sy, sw, sh, prov, ptype, style) in enumerate(SLOTS):
+    types = 'SHORT_TEXT LONG_TEXT RANGED_VALUE SMALL_IMAGE EMPTY' if style == 'wide' else 'SHORT_TEXT RANGED_VALUE SMALL_IMAGE EMPTY'
     x.append(f'<ComplicationSlot x="{sx}" y="{sy}" width="{sw}" height="{sh}" slotId="{i}" displayName="slot_{i + 1}" '
-             'supportedTypes="SHORT_TEXT RANGED_VALUE SMALL_IMAGE EMPTY" isCustomizable="TRUE">')
+             f'supportedTypes="{types}" isCustomizable="TRUE">')
     x.append(f'<DefaultProviderPolicy defaultSystemProvider="{prov}" defaultSystemProviderType="{ptype}"/>')
     x.append(f'<BoundingBox x="0" y="0" width="{sw}" height="{sh}"/>')
     body = (f'<PartImage x="0" y="{(sh - ICON) // 2}" width="{ICON}" height="{ICON}" tintColor="{ACC_C}">'
@@ -208,8 +215,14 @@ for i, (sx, sy, sw, sh, prov, ptype) in enumerate(SLOTS):
 
     def wrap(inner):  # hide slot content on the always-on display
         return f'<Group name="c{i}" x="0" y="0" width="{sw}" height="{sh}">{HIDE}{inner}</Group>'
-    for t in ('SHORT_TEXT', 'RANGED_VALUE'):
-        x.append(f'<Complication type="{t}">{wrap(body)}</Complication>')
+    if style == 'wide':  # centred text, no icon
+        short = text(0, 0, sw, sh, '%s %s', ['[COMPLICATION.TITLE]', '[COMPLICATION.TEXT]'], 'label_font', INFO_SIZE, TIME_C, 'CENTER')
+        x.append(f'<Complication type="LONG_TEXT">{wrap(text(0, 0, sw, sh, "%s", ["[COMPLICATION.TEXT]"], "label_font", INFO_SIZE, TIME_C, "CENTER"))}</Complication>')
+        for t in ('SHORT_TEXT', 'RANGED_VALUE'):
+            x.append(f'<Complication type="{t}">{wrap(short)}</Complication>')
+    else:
+        for t in ('SHORT_TEXT', 'RANGED_VALUE'):
+            x.append(f'<Complication type="{t}">{wrap(body)}</Complication>')
     x.append('<Complication type="SMALL_IMAGE">' + wrap(f'<PartImage x="{(sw - sh) // 2}" y="0" width="{sh}" height="{sh}">'
              '<Image resource="[COMPLICATION.SMALL_IMAGE]"/></PartImage>') + '</Complication>')
     x.append('</ComplicationSlot>')
@@ -221,18 +234,9 @@ x.append('<Group name="builtins" x="0" y="0" width="450" height="450">' + HIDE)
 x.append(f'<PartImage x="{sx_}" y="{sy_ + (sh_ - ICON) // 2}" width="{ICON}" height="{ICON}" tintColor="{ACC_C}">'
          '<Image resource="icon_steps"/></PartImage>')
 x.append(text(sx_ + ICON + 6, sy_, sw_ - ICON - 6, sh_, '%d', ['[STEP_COUNT]'], 'label_font', DATA_SIZE, TIME_C, 'START'))
-x.append(text(nx, ny, nw // 2 - 4, nh, '%d', ['[UNREAD_NOTIFICATION_COUNT]'], 'label_font', NOTIF_SIZE, TIME_C, 'END'))
-x.append(text(nx + nw // 2 + 4, ny, nw // 2, nh, 'new', [], 'label_font', NOTIF_SIZE, ACC_C, 'START'))
+x.append(text(nx, ny, nw, nh, '%d new', ['[UNREAD_NOTIFICATION_COUNT]'], 'label_font', NOTIF_SIZE, TIME_C, 'CENTER'))
 x.append('</Group>')
 
-# info line
-ix, iy, iw, ih = INFO_BOX
-x.append('<Group name="info" x="0" y="0" width="450" height="450">' + HIDE + '<ListConfiguration id="infoLine">')
-x.append('<ListOption id="0">' + text(ix, iy, iw, ih, '%s  %d°', ['[WEATHER.CONDITION_NAME]', 'round([WEATHER.TEMPERATURE])'],
-                                      'label_font', INFO_SIZE, TIME_C) + '</ListOption>')
-x.append('<ListOption id="1">' + text(ix, iy, iw, ih, '♥ %d bpm', ['round([HEART_RATE])'], 'label_font', INFO_SIZE, TIME_C) + '</ListOption>')
-x.append('<ListOption id="2"></ListOption>')
-x.append('</ListConfiguration></Group>')
 x.append('</Scene></WatchFace>')
 
 with open(os.path.join(RES, 'raw/watchface.xml'), 'w') as f:
@@ -329,6 +333,9 @@ ICON_STEPS, ICON_PCT = make_icons()
 _sd = Image.new('RGBA', (12 * 4, 225 * 4), (0, 0, 0, 0))
 ImageDraw.Draw(_sd).ellipse([8, 20, 40, 52], fill='#E3262C')  # 8px dot centred 9px below the top edge
 _sd.resize((12, 225), Image.LANCZOS).save(os.path.join(RES, 'drawable/sec_dot.png'))
+_st = Image.new('RGBA', (12 * 4, 225 * 4), (0, 0, 0, 0))
+ImageDraw.Draw(_st).rectangle([18, 8, 30, 76], fill='#E3262C')  # 3px x 17px tick over the tick ring
+_st.resize((12, 225), Image.LANCZOS).save(os.path.join(RES, 'drawable/sec_tick.png'))
 ICON_STEPS.resize((48, 48), Image.LANCZOS).save(os.path.join(RES, 'drawable/icon_steps.png'))
 ICON_PCT.resize((48, 48), Image.LANCZOS).save(os.path.join(RES, 'drawable/icon_percent.png'))
 
@@ -344,7 +351,7 @@ DOTS.save(os.path.join(RES, 'drawable/bg_dots.png'))
 TICKS.save(os.path.join(RES, 'drawable/bg_ticks.png'))
 
 
-def preview(tc='#B5B8BA', ac='#3E4144', dial='#0E0F10', sec=42):
+def preview(tc='#B5B8BA', ac='#3E4144', dial='#0E0F10', sec=42, sec_style='dot'):
     im = Image.new('RGBA', bg.size, dial)
     im.alpha_composite(bg)
     im.alpha_composite(tint(DOTS, tc))
@@ -391,12 +398,13 @@ def preview(tc='#B5B8BA', ac='#3E4144', dial='#0E0F10', sec=42):
     t((sx + ICON + 6, sy, sw, sh), '09:30', F_LAB, DATA_SIZE, tc, 'start')
     sx, sy, sw, sh = SLOTS[2][:4]
     t((sx, sy, ICON, sh), '♥', F_LAB, 28, ac, 'start'); t((sx + ICON + 6, sy, sw, sh), '72', F_LAB, DATA_SIZE, tc, 'start')
-    t(INFO_BOX, 'Cloudy  9°', F_LAB, INFO_SIZE, tc)
-    nx, ny, nw, nh = NOTIF_BOX
-    t((nx, ny, nw // 2 - 4, nh), '2', F_LAB, NOTIF_SIZE, tc, 'end')
-    t((nx + nw // 2 + 4, ny, nw // 2, nh), 'new', F_LAB, NOTIF_SIZE, ac, 'start')
+    t(SLOTS[3][:4], 'Cloudy 9°', F_LAB, INFO_SIZE, tc)
+    t(NOTIF_BOX, '2 new', F_LAB, NOTIF_SIZE, tc)
     a = math.radians(sec * 6); cx, cy = 225 + 216 * math.sin(a), 225 - 216 * math.cos(a)
-    d.ellipse([cx - 4, cy - 4, cx + 4, cy + 4], fill='#E3262C')
+    if sec_style == 'dot':
+        d.ellipse([cx - 4, cy - 4, cx + 4, cy + 4], fill='#E3262C')
+    else:
+        d.line([(225 + 206 * math.sin(a), 225 - 206 * math.cos(a)), (225 + 223 * math.sin(a), 225 - 223 * math.cos(a))], fill='#E3262C', width=3)
     mask = Image.new('L', im.size, 0)
     ImageDraw.Draw(mask).ellipse([0, 0, 449, 449], fill=255)
     out = Image.new('RGBA', im.size, (0, 0, 0, 0))
@@ -423,3 +431,11 @@ for i, (tid, lab, *_r) in enumerate(THEMES):
     sd.text((ox + 225 - tw / 2, oy + 465), lab, font=fl, fill='#EEEEEE')
 sheet.save(os.path.join(ROOT, 'docs/colour_options_preview.png'))
 print('ok')
+
+# seconds styles side by side (Pale LCD)
+_pi = next(i for i, t_ in enumerate(THEMES) if t_[0] == 'pale')
+_ss = Image.new('RGBA', (2 * 470 + 20, 540), (32, 32, 32, 255)); _sd2 = ImageDraw.Draw(_ss)
+for k, (st_, lab) in enumerate((('dot', 'Seconds: red dot'), ('tick', 'Seconds: red tick'))):
+    _ss.alpha_composite(preview(*th(_pi), sec=10, sec_style=st_), (20 + k * 470, 20))
+    tw = _sd2.textlength(lab, font=fl); _sd2.text((20 + k * 470 + 225 - tw / 2, 485), lab, font=fl, fill='#EEEEEE')
+_ss.save(os.path.join(ROOT, 'docs/seconds_styles.png'))

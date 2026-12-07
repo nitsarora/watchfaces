@@ -14,10 +14,9 @@ Long-press the face, then tap **Customise**:
 | Second time zone | 13 cities (DST automatic); city name + time shown under the date |
 | Date style | SAT 05 / SAT 05 DEC / 05 DEC |
 | Always-on colour | Deep grey (default), Darker grey, Deep red |
-| Seconds dot | On / Off: a small red dot ticks round the minute/second marks on the edge |
-| Info line | Weather / Heart rate / Hidden |
+| Seconds marker | Red dot / Red tick / Off, moving round the edge every second |
 | Built-in data (always on) | Watch battery % (top), step count (under the time), unread notifications (bottom) |
-| 3 data slots | Left of city, under the time (middle), under the time (right). Assign them on the watch: Customise > Complications |
+| 4 data slots | Left of city, under the time (middle and right), and the wide line below (e.g. weather). Assign them on the watch: Customise > Complications |
 
 Always-on display: only a small, dim time and the second time zone are shown. It moves to a new spot every minute (25 positions) to protect the screen from burn-in. Turn on Always On Display in the watch's Display settings.
 
