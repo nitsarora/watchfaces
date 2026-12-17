@@ -300,45 +300,62 @@ def analog(style, hand, mark):
 
 
 AOD_X, AOD_Y, AOD_W, AOD_H = 95, 175, 260, 124
+MOVE_X = f"{AOD_X} + ([MINUTE] % 5 - 2) * 20"
+MOVE_Y = f"{AOD_Y} + (floor([MINUTE] / 5) % 5 - 2) * 30"
 
 
-def digital(col):
+def moving(inner):
     return (f'<Group name="d" x="{AOD_X}" y="{AOD_Y}" width="{AOD_W}" height="{AOD_H}">'
-            f'<Transform target="x" value="{escape(f"{AOD_X} + ([MINUTE] % 5 - 2) * 20")}"/>'
-            f'<Transform target="y" value="{escape(f"{AOD_Y} + (floor([MINUTE] / 5) % 5 - 2) * 30")}"/>'
-            + clock(0, 0, AOD_W, 80, 'hh:mm', 'segment_font', 76, col, 'CENTER')
-            + '<ListConfiguration id="zone">'
-            + ''.join(f'<ListOption id="{i}">'
-                      + text(14, 86, 104, 34, code, [], 'label_font', 27, col, 'END')
-                      + clock(128, 84, 124, 36, 'hh:mm', 'label_font', 30, col, 'START', tz)
-                      + '</ListOption>' for i, (code, _, tz) in enumerate(ZONES))
-            + '</ListConfiguration></Group>')
+            f'<Transform target="x" value="{escape(MOVE_X)}"/><Transform target="y" value="{escape(MOVE_Y)}"/>'
+            + inner + '</Group>')
 
 
 def draw_style(style, key):
     hand, mark, dig = AOD_FIXED[key]
-    return digital(dig) if style == 'digital' else analog(style, hand, mark)
+    if style == 'digital':
+        return moving(clock(0, 0, AOD_W, 80, 'hh:mm', 'segment_font', 76, dig, 'CENTER'))
+    return analog(style, hand, mark)
 
 
-def coloured(style):
-    out = ['<ListConfiguration id="aodColour">']
-    for i, n in enumerate(AOD_COLOURS):
-        if n == 'cycle':  # a different colour every minute: grey, red, theme
-            inner = ''.join(f'<Group name="cy{k}" x="0" y="0" width="450" height="450">'
-                            + only_when(f"255 * (1 - min(1, abs([MINUTE] % 3 - {k})))")
-                            + draw_style(style, key) + '</Group>' for k, key in enumerate(CYCLE))
-        else:
-            inner = draw_style(style, n)
-        out.append(f'<ListOption id="{i}">{inner}</ListOption>')
-    out.append('</ListConfiguration>')
-    return ''.join(out)
+def cycled(make, colour_name):
+    """make(key) -> xml. 'cycle' shows a different colour each minute (grey, red, theme)."""
+    if colour_name != 'cycle':
+        return make(colour_name)
+    return ''.join(f'<Group name="cy{k}" x="0" y="0" width="450" height="450">'
+                   + only_when(f"255 * (1 - min(1, abs([MINUTE] % 3 - {k})))")
+                   + make(key) + '</Group>' for k, key in enumerate(CYCLE))
 
+
+def condition(cases):
+    """cases: list of (expression, xml). Configuration values are compared in expressions,
+    because configuration elements may not be nested inside each other."""
+    exprs = ''.join(f'<Expression name="e{i}"><![CDATA[{e}]]></Expression>' for i, (e, _) in enumerate(cases))
+    comps = ''.join(f'<Compare expression="e{i}">{body}</Compare>' for i, (_, body) in enumerate(cases))
+    return f'<Condition><Expressions>{exprs}</Expressions>{comps}</Condition>'
+
+
+def cfg(name, val):
+    return f'[CONFIGURATION.{name}] == "{val}"'
+
+
+aod_cases = []
+for si, st in enumerate(AOD_STYLES):
+    for ci, cn in enumerate(AOD_COLOURS):
+        aod_cases.append((f'{cfg("aodStyle", si)} && {cfg("aodColour", ci)}',
+                          cycled(lambda key, st=st: draw_style(st, key), cn)))
+
+zone_cases = []  # second-zone line under the moving digital time
+for ci, cn in enumerate(AOD_COLOURS):
+    for zi, (code, _, tz) in enumerate(ZONES):
+        def zline(key, code=code, tz=tz):
+            col = AOD_FIXED[key][2]
+            return moving(text(14, 86, 104, 34, code, [], 'label_font', 27, col, 'END')
+                          + clock(128, 84, 124, 36, 'hh:mm', 'label_font', 30, col, 'START', tz))
+        zone_cases.append((f'{cfg("aodStyle", 0)} && {cfg("aodColour", ci)} && {cfg("zone", zi)}', cycled(zline, cn)))
 
 x.append('<Group name="aod" x="0" y="0" width="450" height="450" alpha="0">'
          '<Variant mode="AMBIENT" target="alpha" value="255"/>'
-         '<ListConfiguration id="aodStyle">'
-         + ''.join(f'<ListOption id="{i}">{coloured(st)}</ListOption>' for i, st in enumerate(AOD_STYLES))
-         + '</ListConfiguration></Group>')
+         + condition(aod_cases) + condition(zone_cases) + '</Group>')
 
 # seconds: red dot or red tick on a real second hand, so it moves every second
 def sec_hand(res):
