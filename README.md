@@ -14,8 +14,7 @@ Long-press the face, then tap **Customise**:
 | Second time zone | 13 cities (DST automatic); city name + time shown under the date |
 | Date style | SAT 05 / SAT 05 DEC / 05 DEC |
 | Background | Dots / Solid dim / Honeycomb / Carbon weave (tinted to match the theme) |
-| Always-on style | 15 styles: Digital, Digital + 2nd zone, Red digital (+ zone), Fine rounded, Fine Swiss, Bold Swiss, Pill, Pill + digital (+ zone), Bold Swiss + digital, Fine + digital + zone, Shapes, Shapes + digital, Shapes + Bold Swiss |
-| Always-on colour | 18 options: coloured hour hands (red, amber, ice, coral, teal, green), two 3-minute colour cycles, and greys, reds and dim colours (Red digital styles always stay red) |
+| Always-on design | 17 complete designs (style and colour together, each with a picture): Digital, Digital + 2nd zone, Red digital (+ zone), Fine rounded, Fine Swiss, Bold Swiss, Pill, Pill + digital (+ zone), Bold Swiss + digital, Fine + digital + zone, Shapes, Shapes + digital, Shapes + Bold Swiss, and two that change colour every minute |
 | Seconds marker | Red dot / Red tick / Off, moving round the edge every second |
 | Built-in data (always on) | Watch battery % (top), step count (under the time), unread notifications (bottom) |
 | 4 data slots | Left of city, under the time (middle and right), and the wide line below (e.g. weather). Assign them on the watch: Customise > Complications |

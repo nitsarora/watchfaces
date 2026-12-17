@@ -27,4 +27,4 @@ jobs:
           GH_TOKEN: ${{ github.token }}
         run: |
           gh release delete latest --yes --cleanup-tag || true
-          gh release create latest FieldSport.apk --title "Field Sport (latest build)" --notes "Built from ${GITHUB_SHA::7}. Download FieldSport.apk and install it on the watch with Wear Installer 2, Bugjaeger or adb."
+          gh release create latest FieldSport.apk --title "Field Sport (latest build)" --notes "Version 1.${GITHUB_RUN_NUMBER} (build $((100 + GITHUB_RUN_NUMBER))), from ${GITHUB_SHA::7}. Download FieldSport.apk and install it on the watch with Wear Installer 2, Bugjaeger or adb."

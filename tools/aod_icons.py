@@ -126,6 +126,18 @@ ICONS = {
     'shapes_dig': compose2('shapes', 'pill', GRN, '#6A6D70', dig=G_D),
     'shapes_bold': compose2('shapes', 'swissbold', TEAL, GRY),
 }
+
+
+def thirds(parts):
+    im = parts[0].copy()
+    for k in (1, 2):
+        m = Image.new('L', im.size, 0); ImageDraw.Draw(m).pieslice([0, 0, im.width - 1, im.height - 1], -90 + k * 120, 30 + k * 120, fill=255)
+        im.paste(parts[k], mask=m)
+    return im
+
+
+ICONS['digital_cycle'] = thirds([digital_big(c, True) for c in ('#3A3C3E', '#3E0E11', '#2F3A2B')])
+ICONS['bold_cycle'] = thirds([compose2('bars', 'swissbold', c, GRY) for c in ('#5C5F62', '#6A1A1F', '#4E5E48')])
 from PIL import ImageEnhance
 for name, im in ICONS.items():
     ic = ImageEnhance.Brightness(im).enhance(2.2).resize((160, 160), Image.LANCZOS)
