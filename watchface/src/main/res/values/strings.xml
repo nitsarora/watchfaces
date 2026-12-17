@@ -5,6 +5,9 @@
     <string name="cfg_aod">Always-on colour</string>
     <string name="cfg_bg">Background</string>
     <string name="cfg_aod_style">Always-on design</string>
+    <string name="cfg_aod_preview">Preview always-on on screen</string>
+    <string name="aodprev_off">Off</string>
+    <string name="aodprev_on">On (turn off when done)</string>
     <string name="bg_dots">Dots</string>
     <string name="bg_solid">Solid dim</string>
     <string name="bg_hex">Honeycomb</string>

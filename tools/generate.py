@@ -127,7 +127,8 @@ AOD_STYLES = [
      ('5C5F62', '6A1A1F', '4E5E48'), _GY, _GM, _GD),
 ]
 strings = {'app_name': 'Field Sport', 'cfg_theme': 'Theme', 'cfg_aod': 'Always-on colour',
-           'cfg_bg': 'Background', 'cfg_aod_style': 'Always-on design',
+           'cfg_bg': 'Background', 'cfg_aod_style': 'Always-on design', 'cfg_aod_preview': 'Preview always-on on screen',
+           'aodprev_off': 'Off', 'aodprev_on': 'On (turn off when done)',
            'bg_dots': 'Dots', 'bg_solid': 'Solid dim', 'bg_hex': 'Honeycomb', 'bg_carbon': 'Carbon weave',
            
            'cfg_zone': 'Second time zone', 'cfg_seconds': 'Seconds marker', 'cfg_top': 'Date style',
@@ -182,6 +183,8 @@ x.append('<ListConfiguration id="dateStyle" displayName="cfg_top" defaultValue="
          '<ListOption id="2" displayName="top_month"/></ListConfiguration>')
 x.append('<ListConfiguration id="bgStyle" displayName="cfg_bg" defaultValue="0">'
          + ''.join(f'<ListOption id="{i}" displayName="bg_{n}" icon="ico_bg_{n}"/>' for i, n in enumerate(BG_STYLES)) + '</ListConfiguration>')
+x.append('<ListConfiguration id="aodPreview" displayName="cfg_aod_preview" defaultValue="0">'
+         '<ListOption id="0" displayName="aodprev_off"/><ListOption id="1" displayName="aodprev_on"/></ListConfiguration>')
 x.append('<ListConfiguration id="aodStyle" displayName="cfg_aod_style" defaultValue="0">'
          + ''.join(f'<ListOption id="{i}" displayName="aodst_{st[0]}" icon="ico_aodst_{st[0]}"/>' for i, st in enumerate(AOD_STYLES)) + '</ListConfiguration>')
 
@@ -379,11 +382,15 @@ def draw_style(st):
     return body + per_minute(lambda col: hands(hk, col, H(minute), mk == 'shapes'), hours)
 
 
+AOD_LIST = ('<ListConfiguration id="aodStyle">'
+            + ''.join(f'<ListOption id="{i}">{grp("s", draw_style(st))}</ListOption>' for i, st in enumerate(AOD_STYLES))
+            + '</ListConfiguration>')
 x.append('<Group name="aod" x="0" y="0" width="450" height="450" alpha="0">'
-         '<Variant mode="AMBIENT" target="alpha" value="255"/>'
-         '<ListConfiguration id="aodStyle">'
-         + ''.join(f'<ListOption id="{i}">{grp("s", draw_style(st))}</ListOption>' for i, st in enumerate(AOD_STYLES))
-         + '</ListConfiguration></Group>')
+         '<Variant mode="AMBIENT" target="alpha" value="255"/>' + AOD_LIST + '</Group>')
+AOD_PREVIEW = ('<Group name="aodPreview" x="0" y="0" width="450" height="450">'
+               '<Variant mode="AMBIENT" target="alpha" value="0"/>'
+               '<PartDraw x="0" y="0" width="450" height="450"><Rectangle x="0" y="0" width="450" height="450">'
+               '<Fill color="#FF000000"/></Rectangle></PartDraw>' + AOD_LIST + '</Group>')
 
 # seconds: red dot or red tick on a real second hand, so it moves every second
 def sec_hand(res):
@@ -433,6 +440,9 @@ x.append(text(sx_ + ICON + 6, sy_, sw_ - ICON - 6, sh_, '%d', ['[STEP_COUNT]'], 
 x.append(text(nx, ny, nw, nh, '%d new', ['[UNREAD_NOTIFICATION_COUNT]'], 'label_font', NOTIF_SIZE, TIME_C, 'CENTER'))
 x.append('</Group>')
 
+# "Preview always-on on screen": shows the chosen always-on design on the normal screen, so it
+# can be seen live while choosing in Customise (the editor never shows the dimmed screen itself)
+x.append(condition([('[CONFIGURATION.aodPreview] == "1"', AOD_PREVIEW)]))
 x.append('</Scene></WatchFace>')
 
 def _one_child_options(xml_text):
