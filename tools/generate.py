@@ -159,11 +159,11 @@ x.append('<ListConfiguration id="dateStyle" displayName="cfg_top" defaultValue="
          '<ListOption id="0" displayName="top_split"/><ListOption id="1" displayName="top_full"/>'
          '<ListOption id="2" displayName="top_month"/></ListConfiguration>')
 x.append('<ListConfiguration id="bgStyle" displayName="cfg_bg" defaultValue="0">'
-         + ''.join(f'<ListOption id="{i}" displayName="bg_{n}"/>' for i, n in enumerate(BG_STYLES)) + '</ListConfiguration>')
+         + ''.join(f'<ListOption id="{i}" displayName="bg_{n}" icon="ico_bg_{n}"/>' for i, n in enumerate(BG_STYLES)) + '</ListConfiguration>')
 x.append('<ListConfiguration id="aodStyle" displayName="cfg_aod_style" defaultValue="0">'
-         + ''.join(f'<ListOption id="{i}" displayName="aodst_{n}"/>' for i, n in enumerate(AOD_STYLES)) + '</ListConfiguration>')
+         + ''.join(f'<ListOption id="{i}" displayName="aodst_{n}" icon="ico_aodst_{n}"/>' for i, n in enumerate(AOD_STYLES)) + '</ListConfiguration>')
 x.append('<ListConfiguration id="aodColour" displayName="cfg_aod" defaultValue="0">'
-         + ''.join(f'<ListOption id="{i}" displayName="aodc_{n}"/>' for i, n in enumerate(AOD_COLOURS)) + '</ListConfiguration>')
+         + ''.join(f'<ListOption id="{i}" displayName="aodc_{n}" icon="ico_aodc_{n}"/>' for i, n in enumerate(AOD_COLOURS)) + '</ListConfiguration>')
 x.append('</UserConfigurations><Scene backgroundColor="#FF000000">')
 
 x.append(f'<PartDraw x="0" y="0" width="450" height="450"><Rectangle x="0" y="0" width="450" height="450">'
@@ -629,6 +629,114 @@ aod_dots().save(os.path.join(RES, 'drawable/aod_dots.png'))
 aod_shapes().save(os.path.join(RES, 'drawable/aod_shapes.png'))
 
 
+# ---- option icons: the editor shows these while you scroll the choices (the always-on display
+# itself is only visible when the watch dims, so it can't be previewed live) ----
+ICO = 160
+
+
+def _ico_canvas():
+    im = Image.new('RGBA', (P(450), P(450)), (0, 0, 0, 0)); d = ImageDraw.Draw(im)
+    d.ellipse([0, 0, P(450) - 1, P(450) - 1], fill='#000000', outline='#3A3A3A', width=P(6))
+    return im, d
+
+
+def _ico_done(im):
+    return im.resize((ICO, ICO), Image.LANCZOS)
+
+
+def _pt(r, ang):
+    return polar(r, ang)
+
+
+def _round_line(d, ang, length, width, tail, col):
+    p0, p1 = _pt(-tail, ang), _pt(length, ang); w = P(width)
+    d.line([p0, p1], fill=col, width=round(w))
+    for x_, y_ in (p0, p1):
+        d.ellipse([x_ - w / 2, y_ - w / 2, x_ + w / 2, y_ + w / 2], fill=col)
+
+
+def aod_style_icon(style, hand='#9A9EA2', mark='#55595C'):
+    im, d = _ico_canvas()
+    ha, ma = 10 * 30 + 9 * 0.5, 9 * 6
+    if style == 'digital':
+        f = ImageFont.truetype(F_SEG, P(118)); t_ = '10:09'
+        tw = d.textlength(t_, font=f); asc, desc = f.getmetrics()
+        d.text((P(225) - tw / 2, P(225) - (asc + desc) / 2 - P(10)), t_, font=f, fill=hand)
+        return _ico_done(im)
+    if style == 'shapes':
+        r = P(92); d.ellipse([P(225) - r, P(225) - r, P(225) + r, P(225) + r], fill='#201C1C')
+        im.alpha_composite(aod_shapes_big()); d = ImageDraw.Draw(im)
+    elif style == 'pill':
+        for k in range(12):
+            r = P(10 if k % 3 == 0 else 7); cx, cy = _pt(192, k * 30)
+            d.ellipse([cx - r, cy - r, cx + r, cy + r], fill=mark)
+    else:
+        for k in range(12):
+            big_ = k % 3 == 0
+            _bar(d, k * 30, 168 if big_ else 180, 206, 14 if big_ else 10, mark)
+    if style == 'fine':
+        _round_line(d, ha, 112, 16, 18, hand); _round_line(d, ma, 172, 12, 22, hand)
+    elif style in ('swissfine', 'swissbold'):
+        hw, mw = (20, 15) if style == 'swissfine' else (30, 23)
+        _bar(d, ha, -34, 118, hw, hand); _bar(d, ma, -34, 184, mw, hand)
+    else:
+        _round_line(d, ha, 100, 36, 0, hand); d.line([_pt(0, ma), _pt(196, ma)], fill='#8A8D90', width=P(8))
+        if style == 'shapes':
+            cx, cy = _pt(196, ma); r = P(12); d.ellipse([cx - r, cy - r, cx + r, cy + r], fill='#4F9A63')
+    r = P(8); d.ellipse([P(225) - r, P(225) - r, P(225) + r, P(225) + r], fill='#000000')
+    return _ico_done(im)
+
+
+def aod_shapes_big():
+    # brighter copy of the shape markers for the icon (the real ones are dimmed for always-on)
+    src = aod_shapes().resize((P(450), P(450)), Image.LANCZOS)
+    px = src.load()
+    w_, h_ = src.size
+    out = Image.new('RGBA', src.size, (0, 0, 0, 0)); po = out.load()
+    for yy in range(0, h_):
+        for xx in range(0, w_):
+            r_, g_, b_, a_ = px[xx, yy]
+            if a_:
+                po[xx, yy] = (min(255, r_ * 2), min(255, g_ * 2), min(255, b_ * 2), a_)
+    return out
+
+
+def aod_colour_icon(name):
+    im, d = _ico_canvas(); r = P(150); box = [P(225) - r, P(225) - r, P(225) + r, P(225) + r]
+    show = {'grey': '#8A8D90', 'darker': '#5A5C5E', 'red': '#B0262E'}
+    if name == 'cycle':
+        for k, col in enumerate(('#8A8D90', '#B0262E', '#9FB38F')):
+            d.pieslice(box, -90 + k * 120, 30 + k * 120, fill=col)
+    elif name == 'theme':
+        for k, col in enumerate(('#CFE2C6', '#E8A84A', '#BFE3F7', '#A3161C')):
+            d.pieslice(box, -90 + k * 90, k * 90, fill=col)
+        r2 = P(70); d.ellipse([P(225) - r2, P(225) - r2, P(225) + r2, P(225) + r2], fill='#000000')
+    else:
+        d.ellipse(box, fill=show[name])
+    return _ico_done(im)
+
+
+def bg_icon(name):
+    im = Image.new('RGBA', (450, 450), '#0E0F10')
+    col = '#7A7E82' if name != 'solid' else '#2A2C2E'
+    im.alpha_composite(tint(PATTERNS[name], col))
+    mask = Image.new('L', im.size, 0); ImageDraw.Draw(mask).ellipse([0, 0, 449, 449], fill=255)
+    out = Image.new('RGBA', im.size, (0, 0, 0, 0)); out.paste(im, mask=mask)
+    # zoom into a fully patterned area above the time band, shown as a round swatch
+    sw = out.crop((160, 30, 290, 160)).resize((ICO, ICO), Image.LANCZOS)
+    m2 = Image.new('L', sw.size, 0); ImageDraw.Draw(m2).ellipse([0, 0, ICO - 1, ICO - 1], fill=255)
+    res = Image.new('RGBA', sw.size, (0, 0, 0, 0)); res.paste(sw, mask=m2)
+    ImageDraw.Draw(res).ellipse([1, 1, ICO - 2, ICO - 2], outline='#3A3A3A', width=2)
+    return res
+
+
+for _n in AOD_STYLES:
+    aod_style_icon(_n).save(os.path.join(RES, f'drawable/ico_aodst_{_n}.png'))
+for _n in AOD_COLOURS:
+    aod_colour_icon(_n).save(os.path.join(RES, f'drawable/ico_aodc_{_n}.png'))
+
+
+
 def preview(tc='#B5B8BA', ac='#3E4144', dial='#0E0F10', sec=42, sec_style='dot', bgs='dots'):
     im = Image.new('RGBA', bg.size, dial)
     im.alpha_composite(bg)
@@ -718,3 +826,10 @@ for k, (st_, lab) in enumerate((('dot', 'Seconds: red dot'), ('tick', 'Seconds: 
     _ss.alpha_composite(preview(*th(_pi), sec=10, sec_style=st_), (20 + k * 470, 20))
     tw = _sd2.textlength(lab, font=fl); _sd2.text((20 + k * 470 + 225 - tw / 2, 485), lab, font=fl, fill='#EEEEEE')
 _ss.save(os.path.join(ROOT, 'docs/seconds_styles.png'))
+
+for _n in BG_STYLES:
+    bg_icon(_n).save(os.path.join(RES, f'drawable/ico_bg_{_n}.png'))
+_strip = Image.new('RGBA', ((len(AOD_STYLES) + len(AOD_COLOURS) + len(BG_STYLES)) * (ICO + 10) + 10, ICO + 20), (32, 32, 32, 255))
+for _k, _n in enumerate([f'ico_aodst_{n}' for n in AOD_STYLES] + [f'ico_aodc_{n}' for n in AOD_COLOURS] + [f'ico_bg_{n}' for n in BG_STYLES]):
+    _strip.alpha_composite(Image.open(os.path.join(RES, f'drawable/{_n}.png')).convert('RGBA'), (10 + _k * (ICO + 10), 10))
+_strip.save(os.path.join(ROOT, 'docs/option_icons.png'))
