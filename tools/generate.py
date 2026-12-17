@@ -62,11 +62,9 @@ def toward(tc, base, target):
 
 
 def theme_colours(tc, ac, bgc):
+    # WFF allows at most 5 colours per ColorOption
     return [f'#FF{tc}', f'#26{tc}', f'#FF{ac}', f'#FF{bgc}',
-            '#FF' + toward(tc, bgc, 0.030),     # 4 background pattern
-            '#FF' + toward(tc, bgc, 0.010),     # 5 solid dim wash
-            '#FF' + toward(tc, '000000', 0.10), # 6 always-on hands (theme tint)
-            '#FF' + toward(tc, '000000', 0.022)]  # 7 always-on markers / digital (theme tint)
+            '#FF' + toward(tc, bgc, 0.030)]     # 4 background pattern (solid uses it through a fainter image)
 
 
 TIME_C = '[CONFIGURATION.theme.0]'
@@ -102,15 +100,48 @@ SLOTS = [  # x, y, w, h, default provider, type, style
 ]
 
 BG_STYLES = ['dots', 'solid', 'hex', 'carbon']
-AOD_STYLES = ['digital', 'fine', 'swissfine', 'swissbold', 'pill', 'shapes']
-AOD_COLOURS = ['cycle', 'grey', 'darker', 'red', 'theme']
+AOD_STYLES = [  # id, label, kind, markers, hands, small digital, zone
+    ('digital', 'Digital', 'big', None, None, False, False),
+    ('digital_zone', 'Digital + 2nd zone', 'big', None, None, False, True),
+    ('red', 'Red digital', 'bigred', None, None, False, False),
+    ('red_zone', 'Red digital + 2nd zone', 'bigred', None, None, False, True),
+    ('fine', 'Fine rounded', 'analog', 'bars', 'fine', False, False),
+    ('swissfine', 'Fine Swiss', 'analog', 'bars', 'swissfine', False, False),
+    ('swissbold', 'Bold Swiss', 'analog', 'bars', 'swissbold', False, False),
+    ('pill', 'Pill', 'analog', 'dots', 'pill', False, False),
+    ('pill_dig', 'Pill + digital', 'analog', 'dots', 'pill', True, False),
+    ('pill_dig_zone', 'Pill + digital + zone', 'analog', 'dots', 'pill', True, True),
+    ('bold_dig', 'Bold Swiss + digital', 'analog', 'bars', 'swissbold', True, False),
+    ('fine_dig_zone', 'Fine + digital + zone', 'analog', 'bars', 'fine', True, True),
+    ('shapes', 'Shapes', 'analog', 'shapes', 'pill', False, False),
+    ('shapes_dig', 'Shapes + digital', 'analog', 'shapes', 'pill', True, False),
+    ('shapes_bold', 'Shapes + Bold Swiss', 'analog', 'shapes', 'swissbold', False, False),
+]
+_GY, _GM = '5C5F62', '2C2E30'
+AOD_COLOURS = [  # id, label, hour hand per minute of the 3-minute cycle, minute hand + digits, markers
+    ('redhour', 'Red hour hand', ('7A1A1F',) * 3, _GY, _GM),
+    ('cycle1', 'Cycle: grey, red, green', ('5C5F62', '6A1A1F', '4E5E48'), '4A4C4E', '262729'),
+    ('cycle2', 'Cycle: grey, ice, amber', ('5C5F62', '3E5A6E', '6A4E22'), '4A4C4E', '262729'),
+    ('amberhour', 'Amber hour hand', ('7A5A26',) * 3, _GY, _GM),
+    ('icehour', 'Ice blue hour hand', ('4E6E86',) * 3, _GY, _GM),
+    ('coralhour', 'Coral hour hand', ('7A3A30',) * 3, _GY, _GM),
+    ('tealhour', 'Teal hour hand', ('2F6E68',) * 3, _GY, _GM),
+    ('greenhour', 'Green hour hand', ('4F6A44',) * 3, _GY, _GM),
+    ('grey', 'Deep grey', ('5C5F62',) * 3, _GY, _GM),
+    ('darker', 'Darker grey', ('45484A',) * 3, '45484A', '222324'),
+    ('red', 'Deep red', ('6A1A1F',) * 3, '6A1A1F', '331012'),
+    ('nightred', 'Night red', ('4A0E12',) * 3, '4A0E12', '22070A'),
+    ('greyredmk', 'Grey hands, red markers', ('5C5F62',) * 3, _GY, '4A1216'),
+    ('ice', 'Dim ice blue', ('4C6475',) * 3, '4C6475', '22303A'),
+    ('amber', 'Dim amber', ('6A4E22',) * 3, '6A4E22', '352710'),
+    ('cyan', 'Dim cyan', ('3E6664',) * 3, '3E6664', '1C3231'),
+    ('sand', 'Dim sand', ('6A6050',) * 3, '6A6050', '353027'),
+    ('greyambermk', 'Grey hands, amber markers', ('5C5F62',) * 3, _GY, '4A3516'),
+]
 strings = {'app_name': 'Field Sport', 'cfg_theme': 'Theme', 'cfg_aod': 'Always-on colour',
            'cfg_bg': 'Background', 'cfg_aod_style': 'Always-on style',
            'bg_dots': 'Dots', 'bg_solid': 'Solid dim', 'bg_hex': 'Honeycomb', 'bg_carbon': 'Carbon weave',
-           'aodst_digital': 'Digital (moving)', 'aodst_fine': 'Fine rounded hands', 'aodst_swissfine': 'Fine Swiss hands',
-           'aodst_swissbold': 'Bold Swiss hands', 'aodst_pill': 'Pill hands', 'aodst_shapes': 'Pill hands + shapes',
-           'aodc_cycle': 'Cycle every minute', 'aodc_grey': 'Deep grey', 'aodc_darker': 'Darker grey',
-           'aodc_red': 'Deep red', 'aodc_theme': 'Theme tint',
+           
            'cfg_zone': 'Second time zone', 'cfg_seconds': 'Seconds marker', 'cfg_top': 'Date style',
            'top_split': 'SAT 05', 'top_full': 'SAT 05 DEC', 'top_month': '05 DEC',
            'sec_dot': 'Red dot', 'sec_tick': 'Red tick', 'sec_off': 'Off',
@@ -118,6 +149,10 @@ strings = {'app_name': 'Field Sport', 'cfg_theme': 'Theme', 'cfg_aod': 'Always-o
            'slot_3': 'Under time, right', 'slot_4': 'Wide line (e.g. weather)'}
 for tid, lab, *_ in THEMES:
     strings['theme_' + tid] = lab
+for sid, lab, *_ in AOD_STYLES:
+    strings['aodst_' + sid] = lab
+for cid, lab, *_ in AOD_COLOURS:
+    strings['aodc_' + cid] = lab
 for code, lab, _ in ZONES:
     strings['zone_' + code.lower()] = lab.title() if code != 'UTC' else 'UTC'
 
@@ -161,9 +196,10 @@ x.append('<ListConfiguration id="dateStyle" displayName="cfg_top" defaultValue="
 x.append('<ListConfiguration id="bgStyle" displayName="cfg_bg" defaultValue="0">'
          + ''.join(f'<ListOption id="{i}" displayName="bg_{n}" icon="ico_bg_{n}"/>' for i, n in enumerate(BG_STYLES)) + '</ListConfiguration>')
 x.append('<ListConfiguration id="aodStyle" displayName="cfg_aod_style" defaultValue="0">'
-         + ''.join(f'<ListOption id="{i}" displayName="aodst_{n}" icon="ico_aodst_{n}"/>' for i, n in enumerate(AOD_STYLES)) + '</ListConfiguration>')
-x.append('<ListConfiguration id="aodColour" displayName="cfg_aod" defaultValue="0">'
-         + ''.join(f'<ListOption id="{i}" displayName="aodc_{n}" icon="ico_aodc_{n}"/>' for i, n in enumerate(AOD_COLOURS)) + '</ListConfiguration>')
+         + ''.join(f'<ListOption id="{i}" displayName="aodst_{st[0]}" icon="ico_aodst_{st[0]}"/>' for i, st in enumerate(AOD_STYLES)) + '</ListConfiguration>')
+x.append('<ColorConfiguration id="aodColour" displayName="cfg_aod" defaultValue="0">'
+         + ''.join(f'<ColorOption id="{i}" displayName="aodc_{cid}" colors="{" ".join("#FF" + c for c in (*hrs, mn, mk))}"/>'
+                   for i, (cid, _, hrs, mn, mk) in enumerate(AOD_COLOURS)) + '</ColorConfiguration>')
 x.append('</UserConfigurations><Scene backgroundColor="#FF000000">')
 
 x.append(f'<PartDraw x="0" y="0" width="450" height="450"><Rectangle x="0" y="0" width="450" height="450">'
@@ -172,7 +208,7 @@ x.append(f'<PartDraw x="0" y="0" width="450" height="450"><Rectangle x="0" y="0"
 x.append(f'<PartImage x="0" y="0" width="450" height="450"><Image resource="bg_sport"/>{HIDE}</PartImage>')
 x.append('<Group name="pattern" x="0" y="0" width="450" height="450">' + HIDE + '<ListConfiguration id="bgStyle">'
          + ''.join(f'<ListOption id="{i}"><PartImage x="0" y="0" width="450" height="450" '
-                   f'tintColor="[CONFIGURATION.theme.{5 if n == "solid" else 4}]"><Image resource="bg_{n}"/></PartImage></ListOption>'
+                   f'tintColor="[CONFIGURATION.theme.4]"><Image resource="bg_{n}"/></PartImage></ListOption>'
                    for i, n in enumerate(BG_STYLES))
          + '</ListConfiguration></Group>')
 x.append(f'<PartImage x="0" y="0" width="450" height="450" tintColor="{TIME_C}"><Image resource="bg_ticks"/>{HIDE}</PartImage>')
@@ -232,21 +268,25 @@ x.append(text(tx, ty, tw_, th_, '88:88', [], 'segment_font', TIME_SIZE, GHOST_C,
 x.append('<Group name="mainClock" x="0" y="0" width="450" height="450">' + HIDE
          + clock(tx, ty, tw_, th_, 'hh:mm', 'segment_font', TIME_SIZE, TIME_C, 'CENTER') + '</Group>')
 
-# always-on display: style x colour; everything here is only visible in ambient mode
-AOD_FIXED = {  # hands, markers, digital
-    'grey': ('#FF5C5F62', '#FF2C2E30', '#FF3A3C3E'),
-    'darker': ('#FF45484A', '#FF222324', '#FF2A2B2C'),
-    'red': ('#FF6A1A1F', '#FF331012', '#FF3E0E11'),
-    'theme': ('[CONFIGURATION.theme.6]', '[CONFIGURATION.theme.7]', '[CONFIGURATION.theme.7]'),
-}
-CYCLE = ['grey', 'red', 'theme']
-MINUTE_GREY = '#FF4A4C4E'
+# always-on display (ambient only). Colours come straight from the aodColour setting so the
+# editor can preview them: .0-.2 hour hand for each minute of a 3-minute cycle, .3 minute hand
+# and digits, .4 markers. The style is a ListConfiguration; nothing is nested inside it.
+def AC(k):
+    return f'[CONFIGURATION.aodColour.{k}]'
+
+
+MIN_C, MARK_C = AC(3), AC(4)
+RED_DIG = '#FF7A1A1F'
 HOUR_ANGLE = '[HOUR_0_11] * 30 + [MINUTE] * 0.5'
 MIN_ANGLE = '[MINUTE] * 6'
 
 
 def only_when(expr):
     return f'<Transform target="alpha" value="{escape(expr)}"/>'
+
+
+def grp(name, inner, extra=''):
+    return f'<Group name="{name}" x="0" y="0" width="450" height="450">{extra}{inner}</Group>'
 
 
 def rotating(angle, shapes):
@@ -261,77 +301,27 @@ def line(x0, y0, x1, y1, w, col):
 
 
 def rect(xc, top, w, h, col):
-    return f'<Rectangle x="{xc - w / 2:g}" y="{top}" width="{w}" height="{h}"><Fill color="{col}"/></Rectangle>'
+    return f'<Rectangle x="{xc - w // 2}" y="{top}" width="{w}" height="{h}"><Fill color="{col}"/></Rectangle>'
 
 
 def circ(xc, yc, r, col):
     return f'<Ellipse x="{xc - r}" y="{yc - r}" width="{2 * r}" height="{2 * r}"><Fill color="{col}"/></Ellipse>'
 
 
-def markers(res, col, tint=True):
-    t = f' tintColor="{col}"' if tint else ''
-    return (f'<Group name="m" x="0" y="0" width="450" height="450">{only_when("255 * (1 - [MINUTE] % 2)")}'
-            f'<PartImage x="0" y="0" width="450" height="450"{t}><Image resource="{res}"/></PartImage></Group>')
-
-
-def analog(style, hand, mark):
-    c = 225
-    if style == 'fine':
-        return (markers('aod_bars', mark)
-                + rotating(HOUR_ANGLE, line(c, c + 18, c, c - 112, 12, hand))
-                + rotating(MIN_ANGLE, line(c, c + 22, c, c - 172, 9, hand))
-                + f'<PartDraw x="0" y="0" width="450" height="450">{circ(c, c, 8, hand)}{circ(c, c, 3, "#FF000000")}</PartDraw>')
-    if style in ('swissfine', 'swissbold'):
-        hw, mw, tail = (16, 12, 30) if style == 'swissfine' else (22, 18, 34)
-        return (markers('aod_bars', mark)
-                + rotating(HOUR_ANGLE, rect(c, c - 118, hw, 118 + tail, hand))
-                + rotating(MIN_ANGLE, rect(c, c - 184, mw, 184 + tail, hand))
-                + f'<PartDraw x="0" y="0" width="450" height="450">{circ(c, c, 5, "#FF000000")}</PartDraw>')
-    disc = ''
-    if style == 'shapes':
-        disc = f'<PartDraw x="0" y="0" width="450" height="450">{circ(c, c, 92, "#FF100E0E")}</PartDraw>' + markers('aod_shapes', None, tint=False)
-    else:
-        disc = markers('aod_dots', mark)
-    tip = circ(c, c - 196, 9, '#FF2E5A3A') if style == 'shapes' else ''
-    return (disc
-            + rotating(HOUR_ANGLE, line(c, c, c, c - 100, 30, hand))
-            + rotating(MIN_ANGLE, line(c, c, c, c - 196, 5, MINUTE_GREY) + tip)
-            + f'<PartDraw x="0" y="0" width="450" height="450">{circ(c, c, 6, MINUTE_GREY)}</PartDraw>')
-
-
-AOD_X, AOD_Y, AOD_W, AOD_H = 95, 175, 260, 124
-MOVE_X = f"{AOD_X} + ([MINUTE] % 5 - 2) * 20"
-MOVE_Y = f"{AOD_Y} + (floor([MINUTE] / 5) % 5 - 2) * 30"
-
-
-def moving(inner):
-    return (f'<Group name="d" x="{AOD_X}" y="{AOD_Y}" width="{AOD_W}" height="{AOD_H}">'
-            f'<Transform target="x" value="{escape(MOVE_X)}"/><Transform target="y" value="{escape(MOVE_Y)}"/>'
-            + inner + '</Group>')
-
-
-def draw_style(style, key):
-    hand, mark, dig = AOD_FIXED[key]
-    if style == 'digital':
-        return moving(clock(0, 0, AOD_W, 80, 'hh:mm', 'segment_font', 76, dig, 'CENTER'))
-    return analog(style, hand, mark)
-
-
-def cycled(make, colour_name):
-    """make(key) -> xml. 'cycle' shows a different colour each minute (grey, red, theme)."""
-    if colour_name != 'cycle':
-        return make(colour_name)
-    return ''.join(f'<Group name="cy{k}" x="0" y="0" width="450" height="450">'
-                   + only_when(f"([MINUTE] % 3 == {k}) ? 255 : 0")
-                   + make(key) + '</Group>' for k, key in enumerate(CYCLE))
+def zone_line(cx_code_end, y, size, col, code_w=110, time_w=130):
+    """Second-zone code + time; the zone is picked with a Condition (a ListConfiguration can't be nested here)."""
+    cases = []
+    for zi, (code, _, tz) in enumerate(ZONES):
+        cases.append((f'[CONFIGURATION.zone] == "{zi}"',
+                      text(cx_code_end - code_w, y, code_w, size + 10, code, [], 'label_font', size, col, 'END')
+                      + clock(cx_code_end + 10, y - 1, time_w, size + 12, 'hh:mm', 'label_font', size, col, 'START', tz)))
+    return condition(cases)
 
 
 _COND_N = 0
 
 
 def condition(cases):
-    """cases: list of (expression, xml). Configuration values are compared in expressions,
-    because configuration elements may not be nested inside each other."""
     global _COND_N
     _COND_N += 1
     pre = f'c{_COND_N}_'  # expression names unique across the whole file
@@ -340,28 +330,81 @@ def condition(cases):
     return f'<Condition><Expressions>{exprs}</Expressions>{comps}</Condition>'
 
 
-def cfg(name, val):
-    return f'[CONFIGURATION.{name}] == "{val}"'
+# big digital: moves a little each minute
+BIG_W, BIG_SIZE = 340, 112
+BIG_X = (450 - BIG_W) // 2
 
 
-aod_cases = []
-for si, st in enumerate(AOD_STYLES):
-    for ci, cn in enumerate(AOD_COLOURS):
-        aod_cases.append((f'{cfg("aodStyle", si)} && {cfg("aodColour", ci)}',
-                          cycled(lambda key, st=st: draw_style(st, key), cn)))
+def big_digital(col, zone):
+    y0 = 150 if zone else 169
+    inner = clock(0, 0, BIG_W, BIG_SIZE, 'hh:mm', 'segment_font', BIG_SIZE, col, 'CENTER')
+    if zone:
+        inner += zone_line(BIG_W // 2 - 4, 118, 38, col)
+    return (f'<Group name="big" x="{BIG_X}" y="{y0}" width="{BIG_W}" height="170">'
+            f'<Transform target="x" value="{escape(f"{BIG_X} + ([MINUTE] % 5 - 2) * 14")}"/>'
+            f'<Transform target="y" value="{escape(f"{y0} + (floor([MINUTE] / 5) % 5 - 2) * 18")}"/>'
+            + inner + '</Group>')
 
-zone_cases = []  # second-zone line under the moving digital time
-for ci, cn in enumerate(AOD_COLOURS):
-    for zi, (code, _, tz) in enumerate(ZONES):
-        def zline(key, code=code, tz=tz):
-            col = AOD_FIXED[key][2]
-            return moving(text(14, 86, 104, 34, code, [], 'label_font', 27, col, 'END')
-                          + clock(128, 84, 124, 36, 'hh:mm', 'label_font', 30, col, 'START', tz))
-        zone_cases.append((f'{cfg("aodStyle", 0)} && {cfg("aodColour", ci)} && {cfg("zone", zi)}', cycled(zline, cn)))
+
+def small_digital(col, zone):
+    """Small digital readout that swaps between below and above the centre every minute."""
+    out = ''
+    for k, yc in enumerate((300, 140)):
+        inner = clock(145, yc - 30, 160, 60, 'hh:mm', 'segment_font', 54, col, 'CENTER')
+        if zone:
+            inner += zone_line(220, yc + 30, 22, col, code_w=90, time_w=100)
+        out += grp(f'sd{k}', inner, only_when(f"([MINUTE] % 2 == {k}) ? 255 : 0"))
+    return out
+
+
+def markers(kind):
+    if kind == 'shapes':
+        img = '<PartImage x="0" y="0" width="450" height="450"><Image resource="aod_shapes"/></PartImage>'
+    else:
+        img = (f'<PartImage x="0" y="0" width="450" height="450" tintColor="{MARK_C}">'
+               f'<Image resource="aod_{kind}"/></PartImage>')
+    return grp('m', img, only_when("([MINUTE] % 2 == 0) ? 255 : 0"))  # markers on alternate minutes
+
+
+def hands(kind, hour, shapes_tip):
+    c = 225
+    if kind == 'fine':
+        return (rotating(HOUR_ANGLE, line(c, c + 18, c, c - 112, 12, hour))
+                + rotating(MIN_ANGLE, line(c, c + 22, c, c - 172, 9, MIN_C))
+                + f'<PartDraw x="0" y="0" width="450" height="450">{circ(c, c, 8, MIN_C)}{circ(c, c, 3, "#FF000000")}</PartDraw>')
+    if kind in ('swissfine', 'swissbold'):
+        hw, mw, tail = (16, 12, 30) if kind == 'swissfine' else (22, 18, 34)
+        return (rotating(HOUR_ANGLE, rect(c, c - 118, hw, 118 + tail, hour))
+                + rotating(MIN_ANGLE, rect(c, c - 184, mw, 184 + tail, MIN_C))
+                + f'<PartDraw x="0" y="0" width="450" height="450">{circ(c, c, 5, "#FF000000")}</PartDraw>')
+    tip = circ(c, c - 196, 9, '#FF2E5A3A') if shapes_tip else ''
+    return (rotating(HOUR_ANGLE, line(c, c, c, c - 100, 30, hour))
+            + rotating(MIN_ANGLE, line(c, c, c, c - 196, 5, MIN_C) + tip)
+            + f'<PartDraw x="0" y="0" width="450" height="450">{circ(c, c, 6, MIN_C)}</PartDraw>')
+
+
+def per_minute(make):
+    """Three copies, one per minute of the 3-minute colour cycle (identical when the colour option doesn't cycle)."""
+    return ''.join(grp(f'cy{k}', make(AC(k)), only_when(f"([MINUTE] % 3 == {k}) ? 255 : 0")) for k in range(3))
+
+
+def draw_style(st):
+    sid, _, kind, mk, hk, dig, zone = st
+    if kind == 'bigred':
+        return big_digital(RED_DIG, zone)
+    if kind == 'big':
+        return per_minute(lambda col: big_digital(col, zone))
+    body = markers(mk)
+    if dig:
+        body += small_digital(MIN_C, zone)
+    return body + per_minute(lambda col: hands(hk, col, mk == 'shapes'))
+
 
 x.append('<Group name="aod" x="0" y="0" width="450" height="450" alpha="0">'
          '<Variant mode="AMBIENT" target="alpha" value="255"/>'
-         + condition(aod_cases) + condition(zone_cases) + '</Group>')
+         '<ListConfiguration id="aodStyle">'
+         + ''.join(f'<ListOption id="{i}">{grp("s", draw_style(st))}</ListOption>' for i, st in enumerate(AOD_STYLES))
+         + '</ListConfiguration></Group>')
 
 # seconds: red dot or red tick on a real second hand, so it moves every second
 def sec_hand(res):
@@ -413,8 +456,24 @@ x.append('</Group>')
 
 x.append('</Scene></WatchFace>')
 
+def _one_child_options(xml_text):
+    """WFF: each scene ListOption/BooleanOption holds exactly one element; wrap the rest in a Group."""
+    import xml.etree.ElementTree as ET
+    root = ET.fromstring(xml_text)
+    n = 0
+    for opt in root.find('Scene').iter():
+        if opt.tag not in ('ListOption', 'BooleanOption') or len(opt) == 1:
+            continue
+        kids = list(opt)
+        g = ET.Element('Group', {'name': f'opt{n}', 'x': '0', 'y': '0', 'width': '450', 'height': '450'}); n += 1
+        for k in kids:
+            opt.remove(k); g.append(k)
+        opt.append(g)
+    return '<?xml version="1.0" encoding="utf-8"?>\n' + ET.tostring(root, encoding='unicode')
+
+
 with open(os.path.join(RES, 'raw/watchface.xml'), 'w') as f:
-    f.write('\n'.join(x) + '\n')
+    f.write(_one_child_options('\n'.join(x)) + '\n')
 with open(os.path.join(RES, 'values/strings.xml'), 'w') as f:
     f.write('<?xml version="1.0" encoding="utf-8"?>\n<resources>\n')
     for k, v in strings.items():
@@ -502,7 +561,7 @@ def dots_layer():
 
 def solid_layer():
     im, d = _canvas(); r = TICK5_R_IN - 2
-    d.ellipse([P(225 - r), P(225 - r), P(225 + r), P(225 + r)], fill=(255, 255, 255, 255))
+    d.ellipse([P(225 - r), P(225 - r), P(225 + r), P(225 + r)], fill=(255, 255, 255, 96))
     d.rectangle([0, P(RULE_TOP + 1), P(450), P(RULE_BOT - 1)], fill=(0, 0, 0, 0))
     return _done(im)
 
@@ -730,17 +789,14 @@ def bg_icon(name):
     return res
 
 
-for _n in AOD_STYLES:
-    aod_style_icon(_n).save(os.path.join(RES, f'drawable/ico_aodst_{_n}.png'))
-for _n in AOD_COLOURS:
-    aod_colour_icon(_n).save(os.path.join(RES, f'drawable/ico_aodc_{_n}.png'))
+# Always-on style icons are made by tools/aod_icons.py
 
 
 
 def preview(tc='#B5B8BA', ac='#3E4144', dial='#0E0F10', sec=42, sec_style='dot', bgs='dots'):
     im = Image.new('RGBA', bg.size, dial)
     im.alpha_composite(bg)
-    patc = '#' + toward(tc.lstrip('#'), dial.lstrip('#'), 0.010 if bgs == 'solid' else 0.030)
+    patc = '#' + toward(tc.lstrip('#'), dial.lstrip('#'), 0.030)
     im.alpha_composite(tint(PATTERNS[bgs], patc))
     im.alpha_composite(tint(TICKS, tc))
     d = ImageDraw.Draw(im)
@@ -829,7 +885,7 @@ _ss.save(os.path.join(ROOT, 'docs/seconds_styles.png'))
 
 for _n in BG_STYLES:
     bg_icon(_n).save(os.path.join(RES, f'drawable/ico_bg_{_n}.png'))
-_strip = Image.new('RGBA', ((len(AOD_STYLES) + len(AOD_COLOURS) + len(BG_STYLES)) * (ICO + 10) + 10, ICO + 20), (32, 32, 32, 255))
-for _k, _n in enumerate([f'ico_aodst_{n}' for n in AOD_STYLES] + [f'ico_aodc_{n}' for n in AOD_COLOURS] + [f'ico_bg_{n}' for n in BG_STYLES]):
+_strip = Image.new('RGBA', ((len(AOD_STYLES) + len(BG_STYLES)) * (ICO + 10) + 10, ICO + 20), (32, 32, 32, 255))
+for _k, _n in enumerate([f'ico_aodst_{st[0]}' for st in AOD_STYLES] + [f'ico_bg_{n}' for n in BG_STYLES]):
     _strip.alpha_composite(Image.open(os.path.join(RES, f'drawable/{_n}.png')).convert('RGBA'), (10 + _k * (ICO + 10), 10))
 _strip.save(os.path.join(ROOT, 'docs/option_icons.png'))
