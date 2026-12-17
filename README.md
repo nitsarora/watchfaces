@@ -13,12 +13,14 @@ Long-press the face, then tap **Customise**:
 | Theme | Stealth (default), Ash, Deep red, Red line, Gunmetal + Maroon, Smoke + Wine, Neon LCD, Pale LCD, Amber LCD, Ice blue, Military olive, Desert sand, White + signal red, Cyan LCD, Grey + tactical orange, Night vision |
 | Second time zone | 13 cities (DST automatic); city name + time shown under the date |
 | Date style | SAT 05 / SAT 05 DEC / 05 DEC |
-| Always-on colour | Deep grey (default), Darker grey, Deep red |
+| Background | Dots / Solid dim / Honeycomb / Carbon weave (tinted to match the theme) |
+| Always-on style | Digital (moving) / Fine rounded / Fine Swiss / Bold Swiss / Pill / Pill + shapes hands |
+| Always-on colour | Cycle every minute (grey, red, theme) / Deep grey / Darker grey / Deep red / Theme tint |
 | Seconds marker | Red dot / Red tick / Off, moving round the edge every second |
 | Built-in data (always on) | Watch battery % (top), step count (under the time), unread notifications (bottom) |
 | 4 data slots | Left of city, under the time (middle and right), and the wide line below (e.g. weather). Assign them on the watch: Customise > Complications |
 
-Always-on display: only a small, dim time and the second time zone are shown. It moves to a new spot every minute (25 positions) to protect the screen from burn-in. Turn on Always On Display in the watch's Display settings.
+Always-on display: everything but the clock is hidden. The digital style moves to a new spot each minute; the analog styles show their markers only on alternate minutes, to protect the screen from burn-in. Turn on Always On Display in the watch's Display settings.
 
 ## Easiest way to install (no coding)
 
