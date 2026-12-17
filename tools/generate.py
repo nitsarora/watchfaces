@@ -322,15 +322,21 @@ def cycled(make, colour_name):
     if colour_name != 'cycle':
         return make(colour_name)
     return ''.join(f'<Group name="cy{k}" x="0" y="0" width="450" height="450">'
-                   + only_when(f"255 * (1 - min(1, abs([MINUTE] % 3 - {k})))")
+                   + only_when(f"([MINUTE] % 3 == {k}) ? 255 : 0")
                    + make(key) + '</Group>' for k, key in enumerate(CYCLE))
+
+
+_COND_N = 0
 
 
 def condition(cases):
     """cases: list of (expression, xml). Configuration values are compared in expressions,
     because configuration elements may not be nested inside each other."""
-    exprs = ''.join(f'<Expression name="e{i}"><![CDATA[{e}]]></Expression>' for i, (e, _) in enumerate(cases))
-    comps = ''.join(f'<Compare expression="e{i}">{body}</Compare>' for i, (_, body) in enumerate(cases))
+    global _COND_N
+    _COND_N += 1
+    pre = f'c{_COND_N}_'  # expression names unique across the whole file
+    exprs = ''.join(f'<Expression name="{pre}{i}"><![CDATA[{e}]]></Expression>' for i, (e, _) in enumerate(cases))
+    comps = ''.join(f'<Compare expression="{pre}{i}">{body}</Compare>' for i, (_, body) in enumerate(cases))
     return f'<Condition><Expressions>{exprs}</Expressions>{comps}</Condition>'
 
 
