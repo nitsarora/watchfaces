@@ -58,6 +58,7 @@
     <string name="aodst_shapes_bold">Shapes + Bold Swiss, teal</string>
     <string name="aodst_digital_cycle">Digital + zone, colour changes each minute</string>
     <string name="aodst_bold_cycle">Bold Swiss, colour changes each minute</string>
+    <string name="aodst_gold">Gold Bold Swiss + digital + zone</string>
     <string name="zone_nyc">New York</string>
     <string name="zone_lax">Los Angeles</string>
     <string name="zone_chi">Chicago</string>

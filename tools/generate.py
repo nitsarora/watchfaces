@@ -125,6 +125,8 @@ AOD_STYLES = [
      ('3A3C3E', '3E0E11', '2F3A2B'), _GY, _GM, _GD),
     ('bold_cycle', 'Bold Swiss, colour changes each minute', 'analog', 'bars', 'swissbold', False, False,
      ('5C5F62', '6A1A1F', '4E5E48'), _GY, _GM, _GD),
+    ('gold', 'Gold Bold Swiss + digital + zone', 'analog', 'bars_min', 'swissbold', True, True,
+     ('B8A983',) * 3, 'B8A983', '5E563F', '9A8D6C'),
 ]
 strings = {'app_name': 'Field Sport', 'cfg_theme': 'Theme', 'cfg_aod': 'Always-on colour',
            'cfg_bg': 'Background', 'cfg_aod_style': 'Always-on design', 'cfg_aod_preview': 'Preview always-on on screen',
@@ -263,8 +265,10 @@ HOUR_ANGLE = '[HOUR_0_11] * 30 + [MINUTE] * 0.5'
 MIN_ANGLE = '[MINUTE] * 6'
 
 
-def only_when(expr):
-    return f'<Transform target="alpha" value="{escape(expr)}"/>'
+def only_when(cond):
+    """Show this group only when cond is true: otherwise it is moved off-screen. (Alpha is left alone so it
+    can't fight the always-on show/hide.)"""
+    return f'<Transform target="x" value="{escape(f"({cond}) ? 0 : 1000")}"/>'
 
 
 def grp(name, inner, extra=''):
@@ -335,17 +339,23 @@ def small_digital(col, zone):
         inner = clock(145, yc - 30, 160, 60, 'hh:mm', 'segment_font', 54, col, 'CENTER')
         if zone:
             inner += zone_line(220, yc + 30, 22, col, code_w=90, time_w=100)
-        out += grp(f'sd{k}', inner, only_when(f"([MINUTE] % 2 == {k}) ? 255 : 0"))
+        out += grp(f'sd{k}', inner, only_when(f"[MINUTE] % 2 == {k}"))
     return out
 
 
+MINUTE_MARK = '#FF4E4735'
+
+
 def markers(kind, mark_c):
-    if kind == 'shapes':
+    if kind == 'bars_min':  # hour bars plus a thin mark for every minute
+        img = (f'<PartImage x="0" y="0" width="450" height="450" tintColor="{MINUTE_MARK}"><Image resource="aod_minutes"/></PartImage>'
+               f'<PartImage x="0" y="0" width="450" height="450" tintColor="{mark_c}"><Image resource="aod_bars"/></PartImage>')
+    elif kind == 'shapes':
         img = '<PartImage x="0" y="0" width="450" height="450"><Image resource="aod_shapes"/></PartImage>'
     else:
         img = (f'<PartImage x="0" y="0" width="450" height="450" tintColor="{mark_c}">'
                f'<Image resource="aod_{kind}"/></PartImage>')
-    return grp('m', img, only_when("([MINUTE] % 2 == 0) ? 255 : 0"))  # markers on alternate minutes
+    return grp('m', img, only_when("[MINUTE] % 2 == 0"))  # markers on alternate minutes
 
 
 def hands(kind, hour, MIN_C, shapes_tip):
@@ -369,7 +379,7 @@ def per_minute(make, colours):
     """One copy per minute of a 3-minute colour cycle; a single copy when the colours don't change."""
     if len(set(colours)) == 1:
         return make(H(colours[0]))
-    return ''.join(grp(f'cy{k}', make(H(c)), only_when(f"([MINUTE] % 3 == {k}) ? 255 : 0")) for k, c in enumerate(colours))
+    return ''.join(grp(f'cy{k}', make(H(c)), only_when(f"[MINUTE] % 3 == {k}")) for k, c in enumerate(colours))
 
 
 def draw_style(st):
@@ -382,15 +392,30 @@ def draw_style(st):
     return body + per_minute(lambda col: hands(hk, col, H(minute), mk == 'shapes'), hours)
 
 
-AOD_LIST = ('<ListConfiguration id="aodStyle">'
+def _per_piece(fragment, ambient_only):
+    """Put the show/hide on every group and drawing in the fragment. ambient_only=True: hidden while the
+    watch is awake, shown when it dims. False: the opposite (used for the on-screen preview)."""
+    import xml.etree.ElementTree as ET
+    root = ET.fromstring(f'<R>{fragment}</R>')
+    for el in root.iter():
+        if el.tag in ('Group', 'PartDraw', 'PartImage', 'PartText', 'DigitalClock'):
+            if ambient_only:
+                el.set('alpha', '0')
+            v = ET.Element('Variant', {'mode': 'AMBIENT', 'target': 'alpha', 'value': '255' if ambient_only else '0'})
+            el.insert(0, v)
+    return ''.join(ET.tostring(c, encoding='unicode') for c in root)
+
+
+def aod_list():
+    return ('<ListConfiguration id="aodStyle">'
             + ''.join(f'<ListOption id="{i}">{grp("s", draw_style(st))}</ListOption>' for i, st in enumerate(AOD_STYLES))
             + '</ListConfiguration>')
-x.append('<Group name="aod" x="0" y="0" width="450" height="450" alpha="0">'
-         '<Variant mode="AMBIENT" target="alpha" value="255"/>' + AOD_LIST + '</Group>')
-AOD_PREVIEW = ('<Group name="aodPreview" x="0" y="0" width="450" height="450">'
-               '<Variant mode="AMBIENT" target="alpha" value="0"/>'
-               '<PartDraw x="0" y="0" width="450" height="450"><Rectangle x="0" y="0" width="450" height="450">'
-               '<Fill color="#FF000000"/></Rectangle></PartDraw>' + AOD_LIST + '</Group>')
+
+
+x.append(_per_piece('<Group name="aod" x="0" y="0" width="450" height="450">' + aod_list() + '</Group>', True))
+AOD_PREVIEW = _per_piece('<Group name="aodPreview" x="0" y="0" width="450" height="450">'
+                         '<PartDraw x="0" y="0" width="450" height="450"><Rectangle x="0" y="0" width="450" height="450">'
+                         '<Fill color="#FF000000"/></Rectangle></PartDraw>' + aod_list() + '</Group>', False)
 
 # seconds: red dot or red tick on a real second hand, so it moves every second
 def sec_hand(res):
@@ -596,6 +621,14 @@ def aod_bars():
     return _done(im)
 
 
+def aod_minutes():
+    im, d = _canvas()
+    for k in range(60):
+        if k % 5:
+            _bar(d, k * 6, 196, 206, 3, (255, 255, 255, 255))
+    return _done(im)
+
+
 def aod_dots():
     im, d = _canvas()
     for k in range(12):
@@ -674,6 +707,7 @@ for _n, _im in PATTERNS.items():
     _im.save(os.path.join(RES, f'drawable/bg_{_n}.png'))
 aod_bars().save(os.path.join(RES, 'drawable/aod_bars.png'))
 aod_dots().save(os.path.join(RES, 'drawable/aod_dots.png'))
+aod_minutes().save(os.path.join(RES, 'drawable/aod_minutes.png'))
 aod_shapes().save(os.path.join(RES, 'drawable/aod_shapes.png'))
 
 

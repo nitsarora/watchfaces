@@ -138,6 +138,27 @@ def thirds(parts):
 
 ICONS['digital_cycle'] = thirds([digital_big(c, True) for c in ('#3A3C3E', '#3E0E11', '#2F3A2B')])
 ICONS['bold_cycle'] = thirds([compose2('bars', 'swissbold', c, GRY) for c in ('#5C5F62', '#6A1A1F', '#4E5E48')])
+
+
+def gold_icon():
+    GOLD, GOLD_DIG, MARK, MIN_MARK = '#B8A983', '#9A8D6C', '#5E563F', '#4E4735'
+    under, d2 = base()
+    for k in range(60):
+        if k % 5:
+            bar(d2, k * 6, 206, 3, -196, MIN_MARK)
+    under = done(under)
+    top = compose2('bars', 'swissbold', GOLD, GOLD, dig=GOLD_DIG, zone=True, mark=MARK)
+    px = top.load()
+    for yy in range(top.height):
+        for xx in range(top.width):
+            r_, g_, b_, a_ = px[xx, yy]
+            if a_ and r_ < 6 and g_ < 6 and b_ < 6:
+                px[xx, yy] = (0, 0, 0, 0)
+    under.alpha_composite(top)
+    return under
+
+
+ICONS['gold'] = gold_icon()
 from PIL import ImageEnhance
 for name, im in ICONS.items():
     ic = ImageEnhance.Brightness(im).enhance(2.2).resize((160, 160), Image.LANCZOS)
