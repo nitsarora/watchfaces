@@ -59,6 +59,10 @@
     <string name="aodst_digital_cycle">Digital + zone, colour changes each minute</string>
     <string name="aodst_bold_cycle">Bold Swiss, colour changes each minute</string>
     <string name="aodst_gold">Gold Bold Swiss + digital + zone</string>
+    <string name="aodst_lume_green">Luminous, classic green</string>
+    <string name="aodst_lume_cream">Luminous, vintage cream</string>
+    <string name="aodst_lume_white">Luminous, soft white</string>
+    <string name="aodst_lume_lime">Luminous, lime</string>
     <string name="zone_nyc">New York</string>
     <string name="zone_lax">Los Angeles</string>
     <string name="zone_chi">Chicago</string>

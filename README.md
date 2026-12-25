@@ -15,7 +15,7 @@ Long-press the face, then tap **Customise**:
 | Date style | SAT 05 / SAT 05 DEC / 05 DEC |
 | Background | Dots / Solid dim / Honeycomb / Carbon weave (tinted to match the theme) |
 | Preview always-on on screen | Off / On: shows the chosen always-on design on the normal screen so you can see it live while choosing. Turn it off when done |
-| Always-on design | 17 complete designs (style and colour together, each with a picture): Digital, Digital + 2nd zone, Red digital (+ zone), Fine rounded, Fine Swiss, Bold Swiss, Pill, Pill + digital (+ zone), Bold Swiss + digital, Fine + digital + zone, Shapes, Shapes + digital, Shapes + Bold Swiss, two that change colour every minute, and Gold Bold Swiss + digital + zone with minute markers |
+| Always-on design | 17 complete designs (style and colour together, each with a picture): Digital, Digital + 2nd zone, Red digital (+ zone), Fine rounded, Fine Swiss, Bold Swiss, Pill, Pill + digital (+ zone), Bold Swiss + digital, Fine + digital + zone, Shapes, Shapes + digital, Shapes + Bold Swiss, two that change colour every minute, Gold Bold Swiss + digital + zone with minute markers, and Luminous in classic green, vintage cream, soft white and lime |
 | Seconds marker | Red dot / Red tick / Off, moving round the edge every second |
 | Built-in data (always on) | Watch battery % (top), step count (under the time), unread notifications (bottom) |
 | 4 data slots | Left of city, under the time (middle and right), and the wide line below (e.g. weather). Assign them on the watch: Customise > Complications |
@@ -48,3 +48,4 @@ Alternatively, open this folder in **Android Studio** and choose *Build → Buil
 ## Credits
 - `segment_font.ttf`: original bold 7-segment font with mitred corners, made for this project.
 - Fonts: Inter Display (SemiBold, Medium, Light) by Rasmus Andersson, SIL Open Font Licence.
+- Luminous always-on numerals: Varela Round (SIL Open Font Licence), tools/fonts/VarelaRound-Regular.ttf.

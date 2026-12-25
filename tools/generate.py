@@ -128,6 +128,10 @@ AOD_STYLES = [
     ('gold', 'Gold Bold Swiss + digital + zone', 'analog', 'bars_min', 'swissbold', True, True,
      ('B8A983',) * 3, 'B8A983', '5E563F', '9A8D6C'),
 ]
+sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
+from lume_art import LUME_DESIGNS  # noqa: E402  (art for these comes from tools/lume_art.py)
+for _id, _lab, _bright, _dim in LUME_DESIGNS:
+    AOD_STYLES.append((_id, _lab, 'lume', None, None, True, True, (_bright,) * 3, _bright, _dim, _dim))
 strings = {'app_name': 'Field Sport', 'cfg_theme': 'Theme', 'cfg_aod': 'Always-on colour',
            'cfg_bg': 'Background', 'cfg_aod_style': 'Always-on design', 'cfg_aod_preview': 'Preview always-on on screen',
            'aodprev_off': 'Off', 'aodprev_on': 'On (turn off when done)',
@@ -382,8 +386,58 @@ def per_minute(make, colours):
     return ''.join(grp(f'cy{k}', make(H(c)), only_when(f"[MINUTE] % 3 == {k}")) for k, c in enumerate(colours))
 
 
+_DAYS3 = ['SUN', 'MON', 'TUE', 'WED', 'THU', 'FRI', 'SAT']        # DAY_OF_WEEK: 1 = Sunday
+_MONS3 = ['JAN', 'FEB', 'MAR', 'APR', 'MAY', 'JUN', 'JUL', 'AUG', 'SEP', 'OCT', 'NOV', 'DEC']
+
+
+def lume_date(day_y, date_y, col):
+    day = condition([(f'[DAY_OF_WEEK] == {i + 1}', text(150, day_y - 15, 150, 30, d3, [], 'label_font', 20, col, 'CENTER'))
+                     for i, d3 in enumerate(_DAYS3)])
+    date = condition([(f'[MONTH] == {i + 1}', text(80, date_y - 17, 290, 34, f'%s{m3}%s', ['[DAY_Z]', '[YEAR]'],
+                                                   'label_font', 23, col, 'CENTER'))
+                      for i, m3 in enumerate(_MONS3)])
+    return day + date
+
+
+def lume_zone(yc, col, size=22):
+    """Second-zone line centred as a whole (code + time), using measured widths."""
+    lf = ImageFont.truetype(F_LAB, size); tw = lf.getlength('05:09'); gap = 7
+    cases = []
+    for zi, (code, _, tz) in enumerate(ZONES):
+        cw = lf.getlength(code); left = 225 - (cw + gap + tw) / 2; split = round(left + cw)
+        cases.append((f'[CONFIGURATION.zone] == "{zi}"',
+                      text(split - 120, yc - 16, 120, 32, code, [], 'label_font', size, col, 'END')
+                      + clock(split + gap, yc - 17, 120, 34, 'hh:mm', 'label_font', size, col, 'START', tz)))
+    return condition(cases)
+
+
+def lume_digital(yc, col):
+    return clock(125, yc - 30, 200, 60, 'hh:mm', 'segment_font', 46, col, 'CENTER') + lume_zone(yc + 36, col)
+
+
+def rot_img(angle, inner):
+    return ('<Group name="hi" x="0" y="0" width="450" height="450" pivotX="0.5" pivotY="0.5">'
+            f'<Transform target="angle" value="{escape(angle)}"/>{inner}</Group>')
+
+
+def lume(bright, dim):
+    b, dm = H(bright), H(dim)
+    img = lambda res, tint_c=None: (f'<PartImage x="0" y="0" width="450" height="450"'
+                                    + (f' tintColor="{tint_c}"' if tint_c else '') + f'><Image resource="{res}"/></PartImage>')
+    out = grp('dial', img('aod_lume_dial', dm), only_when('[MINUTE] % 2 == 0'))   # numerals + markers on alternate minutes
+    # date and digital time trade places every minute
+    out += grp('layA', lume_date(130, 156, dm) + lume_digital(300, dm), only_when('[MINUTE] % 2 == 0'))
+    out += grp('layB', lume_digital(150, dm) + lume_date(300, 326, dm), only_when('[MINUTE] % 2 == 1'))
+    out += rot_img(HOUR_ANGLE, img('aod_lume_hour_outline') + img('aod_lume_hour_fill', b))
+    out += rot_img(MIN_ANGLE, img('aod_lume_min_outline') + img('aod_lume_min_fill', b))
+    out += f'<PartDraw x="0" y="0" width="450" height="450">{circ(225, 225, 14, "#FF2A2D2C")}{circ(225, 225, 5, "#FF000000")}</PartDraw>'
+    return out
+
+
 def draw_style(st):
     sid, _, kind, mk, hk, dig, zone, hours, minute, mark, digc = st
+    if kind == 'lume':
+        return lume(hours[0], mark)
     if kind == 'big':
         return per_minute(lambda col: big_digital(col, zone), hours)
     body = markers(mk, H(mark))
