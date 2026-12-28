@@ -132,6 +132,9 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 from lume_art import LUME_DESIGNS  # noqa: E402  (art for these comes from tools/lume_art.py)
 for _id, _lab, _bright, _dim in LUME_DESIGNS:
     AOD_STYLES.append((_id, _lab, 'lume', None, None, True, True, (_bright,) * 3, _bright, _dim, _dim))
+from lume3d_art import LUME3D_DESIGNS, SHADOW_DX, SHADOW_DY, DIAL_GREY  # noqa: E402  (art: tools/lume3d_art.py)
+for _id, _lab, _bright, _dim in LUME3D_DESIGNS:
+    AOD_STYLES.append((_id, _lab, 'lume3d', None, None, True, True, (_bright,) * 3, _bright, _dim, _dim))
 strings = {'app_name': 'Field Sport', 'cfg_theme': 'Theme', 'cfg_aod': 'Always-on colour',
            'cfg_bg': 'Background', 'cfg_aod_style': 'Always-on design', 'cfg_aod_preview': 'Preview always-on on screen',
            'aodprev_off': 'Off', 'aodprev_on': 'On (turn off when done)',
@@ -434,8 +437,25 @@ def lume(bright, dim):
     return out
 
 
+def lume3d(key, dim):
+    dm = H(dim)
+    img = lambda res: f'<PartImage x="0" y="0" width="450" height="450"><Image resource="{res}"/></PartImage>'
+    out = f'<PartDraw x="0" y="0" width="450" height="450">{circ(225, 225, 225, "#FF" + DIAL_GREY.lstrip("#"))}</PartDraw>'
+    out += grp('dial', img(f'aod_l3_dial_{key}'), only_when('[MINUTE] % 2 == 0'))   # raised numerals + markers, alternate minutes
+    out += grp('layA', lume_date(130, 156, dm) + lume_digital(300, dm), only_when('[MINUTE] % 2 == 0'))
+    out += grp('layB', lume_digital(150, dm) + lume_date(300, 326, dm), only_when('[MINUTE] % 2 == 1'))
+    # hand shadows rotate about a point offset down-right, so they always fall the same way
+    for name, ang in (('hour', HOUR_ANGLE), ('min', MIN_ANGLE)):
+        out += (f'<Group name="hs" x="{SHADOW_DX}" y="{SHADOW_DY}" width="450" height="450" pivotX="0.5" pivotY="0.5">'
+                f'<Transform target="angle" value="{escape(ang)}"/>{img(f"aod_l3_{name}_shadow")}</Group>')
+    out += rot_img(HOUR_ANGLE, img(f'aod_l3_hour_{key}')) + rot_img(MIN_ANGLE, img(f'aod_l3_min_{key}'))
+    return out + img('aod_l3_hub')
+
+
 def draw_style(st):
     sid, _, kind, mk, hk, dig, zone, hours, minute, mark, digc = st
+    if kind == 'lume3d':
+        return lume3d(sid.split('_')[1], mark)
     if kind == 'lume':
         return lume(hours[0], mark)
     if kind == 'big':

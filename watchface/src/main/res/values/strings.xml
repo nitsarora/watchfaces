@@ -63,6 +63,10 @@
     <string name="aodst_lume_cream">Luminous, vintage cream</string>
     <string name="aodst_lume_white">Luminous, soft white</string>
     <string name="aodst_lume_lime">Luminous, lime</string>
+    <string name="aodst_lume3d_green">Luminous 3D, classic green</string>
+    <string name="aodst_lume3d_cream">Luminous 3D, vintage cream</string>
+    <string name="aodst_lume3d_white">Luminous 3D, soft white</string>
+    <string name="aodst_lume3d_lime">Luminous 3D, lime</string>
     <string name="zone_nyc">New York</string>
     <string name="zone_lax">Los Angeles</string>
     <string name="zone_chi">Chicago</string>

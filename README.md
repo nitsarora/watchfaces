@@ -15,7 +15,7 @@ Long-press the face, then tap **Customise**:
 | Date style | SAT 05 / SAT 05 DEC / 05 DEC |
 | Background | Dots / Solid dim / Honeycomb / Carbon weave (tinted to match the theme) |
 | Preview always-on on screen | Off / On: shows the chosen always-on design on the normal screen so you can see it live while choosing. Turn it off when done |
-| Always-on design | 17 complete designs (style and colour together, each with a picture): Digital, Digital + 2nd zone, Red digital (+ zone), Fine rounded, Fine Swiss, Bold Swiss, Pill, Pill + digital (+ zone), Bold Swiss + digital, Fine + digital + zone, Shapes, Shapes + digital, Shapes + Bold Swiss, two that change colour every minute, Gold Bold Swiss + digital + zone with minute markers, and Luminous in classic green, vintage cream, soft white and lime |
+| Always-on design | 17 complete designs (style and colour together, each with a picture): Digital, Digital + 2nd zone, Red digital (+ zone), Fine rounded, Fine Swiss, Bold Swiss, Pill, Pill + digital (+ zone), Bold Swiss + digital, Fine + digital + zone, Shapes, Shapes + digital, Shapes + Bold Swiss, two that change colour every minute, Gold Bold Swiss + digital + zone with minute markers, Luminous in classic green, vintage cream, soft white and lime, and Luminous 3D (raised numerals, embossed hands with shadows) in the same four colours |
 | Seconds marker | Red dot / Red tick / Off, moving round the edge every second |
 | Built-in data (always on) | Watch battery % (top), step count (under the time), unread notifications (bottom) |
 | 4 data slots | Left of city, under the time (middle and right), and the wide line below (e.g. weather). Assign them on the watch: Customise > Complications |
